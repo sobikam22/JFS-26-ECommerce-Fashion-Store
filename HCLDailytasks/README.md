@@ -21,3 +21,4 @@ This directory contains the progressive daily task implementations completed as 
 | **Day 15** | Optional & java.time API | Safe lookups with Optional (no null returns), custom exceptions, date/time calculations (LocalDateTime, plusMonths) | Day15Main.java, output/img.png |
 | **Day 16** | Concurrency Essentials | ExecutorService + Callable + Future, CompletableFuture.allOf + exceptionally, sequential vs. async timing, bulk notifications | PriceAggregator.java, Day16Main.java 
 | **Day 17** | Java 9–21 Features & Modern APIs | record compact constructors, sealed interfaces (permits), pattern-matching switch, text blocks, var, List.of/Set.of/Map.of, strip/isBlank/lines/repeat | ModernJavaLab.java |
+| **Day 18** | Relational Database Concepts | tables, primary/candidate/foreign keys, 1:1/1:N/M:N relationships, junction tables, 1NF–3NF normalisation, anomalies, RDBMS vs. NoSQL, ER diagrams | normalisation-worksheet.md, er-diagrams.md |
