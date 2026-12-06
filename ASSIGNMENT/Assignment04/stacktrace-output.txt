@@ -1,0 +1,11 @@
+java : Error: Could not find or load main class
+com.example.student.StackTraceDemo
+At line:1 char:1
++ java -cp target/classes com.example.student.StackTraceDemo 2>&1 | Tee ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error: Could no....StackTraceDem
+   o:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Caused by: java.lang.ClassNotFoundException:
+com.example.student.StackTraceDemo
