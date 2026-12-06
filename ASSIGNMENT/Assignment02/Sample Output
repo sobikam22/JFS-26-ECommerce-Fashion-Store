@@ -1,0 +1,28 @@
+=== Task 1: Stream statistics ===
+Passed students : 7
+Highest mark    : 92
+Average mark    : 63.20
+Summary (single pass): IntSummaryStatistics{count=10, sum=632, min=33, average=63.200000, max=92}
+
+=== Task 2: Optional search ===
+Found: Student[id=103, name=Charan, marks=92]
+Student 999 not found
+Name lookup for 999: Unknown student
+
+=== Task 3: Text-block report ===
+STUDENT RESULT REPORT
+---------------------------
+ID    Name      Marks  Grade
+---------------------------
+101   Arun      78     C
+102   Bhavana   45     F
+103   Charan    92     A
+104   Divya     50     E
+105   Eshwar    33     F
+106   Farah     67     D
+107   Gokul     88     B
+108   Hema      49     F
+109   Ishaan    59     E
+110   Janani    71     C
+---------------------------
+Total students: 10
