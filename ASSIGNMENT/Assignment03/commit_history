@@ -1,0 +1,11 @@
+* 13aa40d Update README.md
+* 1ac6d48 Add .gitignore for Java/Maven
+* fc35ad5 Document merge conflict resolution
+*   6f454a2 Resolve merge conflict in rules.txt (keep pass mark 50)
+|\
+| * ea670b3 Set pass mark to 45
+* | a21c89f Set pass mark to 50
+|/
+* a94614d Add rules.txt with pass mark 40
+* 4d5ce3f Add student search feature
+* b7690c5 Add README
