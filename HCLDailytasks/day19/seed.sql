@@ -1,0 +1,41 @@
+USE company_db;
+
+INSERT INTO departments (dept_name, location, budget) VALUES
+                                                          ('Engineering',     'Bengaluru',  5000000.00),
+                                                          ('Human Resources', 'Chennai',    1200000.00),
+                                                          ('Finance',         'Mumbai',     2000000.00),
+                                                          ('Sales',           'Delhi',      3000000.00),
+                                                          ('Marketing',       'Hyderabad',  1800000.00),
+                                                          ('Support',         'Coimbatore', 1500000.00);
+
+INSERT INTO employees (first_name, last_name, email, phone, hire_date, job_title, salary, is_active, dept_id) VALUES
+                                                                                                                  ('Arun',     'Kumar',        'arun.kumar@company.com',        '9876500001', '2019-03-15', 'Software Engineer',  75000.00, TRUE,  1),
+                                                                                                                  ('Anitha',   'Rajan',        'anitha.rajan@company.com',      '9876500002', '2018-07-01', 'Senior Engineer',   110000.00, TRUE,  1),
+                                                                                                                  ('Bhavana',  'Nair',         'bhavana.nair@company.com',      '9876500003', '2020-01-10', 'QA Engineer',        55000.00, TRUE,  1),
+                                                                                                                  ('Charan',   'Reddy',        'charan.reddy@company.com',      NULL,         '2021-06-21', 'Software Engineer',  72000.00, TRUE,  1),
+                                                                                                                  ('Divya',    'Menon',        'divya.menon@company.com',       '9876500005', '2022-02-14', 'DevOps Engineer',    85000.00, TRUE,  1),
+                                                                                                                  ('Eshwar',   'Iyer',         'eshwar.iyer@company.com',       '9876500006', '2023-09-04', 'Junior Engineer',    42000.00, TRUE,  1),
+                                                                                                                  ('Farah',    'Khan',         'farah.khan@company.com',        '9876500007', '2019-11-30', 'HR Manager',         90000.00, TRUE,  2),
+                                                                                                                  ('Gokul',    'Raj',          'gokul.raj@company.com',         '9876500008', '2021-04-12', 'HR Executive',       38000.00, FALSE, 2),
+                                                                                                                  ('Hema',     'Lakshmi',      'hema.lakshmi@company.com',      NULL,         '2022-08-19', 'Recruiter',          36000.00, TRUE,  2),
+                                                                                                                  ('Ishaan',   'Verma',        'ishaan.verma@company.com',      '9876500010', '2020-05-25', 'Accountant',         52000.00, TRUE,  3),
+                                                                                                                  ('Janani',   'Subramanian',  'janani.subramanian@company.com','9876500011', '2018-10-08', 'Finance Manager',   120000.00, TRUE,  3),
+                                                                                                                  ('Karthik',  'Pillai',       'karthik.pillai@company.com',    '9876500012', '2023-01-16', 'Auditor',            61000.00, TRUE,  3),
+                                                                                                                  ('Lakshmi',  'Narayanan',    'lakshmi.narayanan@company.com', '9876500013', '2021-12-01', 'Financial Analyst',  68000.00, TRUE,  3),
+                                                                                                                  ('Manoj',    'Gupta',        'manoj.gupta@company.com',       '9876500014', '2019-06-17', 'Sales Manager',     105000.00, TRUE,  4),
+                                                                                                                  ('Nisha',    'Sharma',       'nisha.sharma@company.com',      '9876500015', '2020-09-28', 'Sales Executive',    45000.00, FALSE, 4),
+                                                                                                                  ('Omar',     'Sheikh',       'omar.sheikh@company.com',       '9876500016', '2022-03-07', 'Sales Executive',    47000.00, TRUE,  4),
+                                                                                                                  ('Priya',    'Desai',        'priya.desai@company.com',       NULL,         '2023-07-24', 'Account Manager',    58000.00, TRUE,  4),
+                                                                                                                  ('Ravi',     'Chandran',     'ravi.chandran@company.com',     '9876500018', '2024-02-05', 'Sales Executive',    40000.00, TRUE,  4),
+                                                                                                                  ('Sneha',    'Patil',        'sneha.patil@company.com',       '9876500019', '2019-08-13', 'Marketing Manager',  98000.00, TRUE,  5),
+                                                                                                                  ('Tarun',    'Bose',         'tarun.bose@company.com',        '9876500020', '2021-10-18', 'Content Strategist', 49000.00, TRUE,  5),
+                                                                                                                  ('Uma',      'Maheswari',    'uma.maheswari@company.com',     '9876500021', '2022-11-02', 'SEO Specialist',     51000.00, TRUE,  5),
+                                                                                                                  ('Vikram',   'Singh',        'vikram.singh@company.com',      '9876500022', '2024-05-20', 'Graphic Designer',   44000.00, TRUE,  5),
+                                                                                                                  ('Yamini',   'Das',          'yamini.das@company.com',        '9876500023', '2020-12-09', 'Support Lead',       65000.00, TRUE,  6),
+                                                                                                                  ('Zubair',   'Ahmed',        'zubair.ahmed@company.com',      '9876500024', '2022-06-13', 'Support Executive',  32000.00, FALSE, 6),
+                                                                                                                  ('Aravind',  'Swamy',        'aravind.swamy@company.com',     '9876500025', '2023-03-27', 'Support Executive',  30000.00, TRUE,  6),
+                                                                                                                  ('Ayesha',   'Begum',        'ayesha.begum@company.com',      NULL,         '2024-08-12', 'Support Trainee',    28000.00, TRUE,  6),
+                                                                                                                  ('Deepak',   'Joshi',        'deepak.joshi@company.com',      '9876500027', '2018-04-02', 'Principal Engineer',145000.00, TRUE,  1),
+                                                                                                                  ('Meera',    'Krishnan',     'meera.krishnan@company.com',    '9876500028', '2021-01-25', 'UI Developer',       62000.00, TRUE,  1),
+                                                                                                                  ('Naveen',   'Kumar',        'naveen.kumar@company.com',      '9876500029', '2025-01-06', 'Software Engineer',  70000.00, TRUE,  1),
+                                                                                                                  ('Pooja',    'Bhat',         'pooja.bhat@company.com',        '9876500030', '2025-03-17', 'Business Analyst',   57000.00, TRUE,  3);
