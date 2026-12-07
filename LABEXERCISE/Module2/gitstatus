@@ -1,0 +1,7 @@
+*   f3a4b5c (HEAD -> main) Resolve conflict in notes.txt
+|\
+| * d2c3b4a (branch-b) Set pass mark to 45
+* | b1c2d3e (branch-a) Set pass mark to 50
+|/
+* a9b8c7d Add notes.txt with pass mark 40
+* 1a2b3c4 Add .gitignore for Java Maven
