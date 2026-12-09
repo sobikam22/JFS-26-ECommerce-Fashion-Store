@@ -5,14 +5,15 @@ spring:
   application:
     name: fashion-store
   datasource:
-    url: jdbc:mysql://localhost:3306/fashion_store_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: 221224
+    # Day 1 uses a scratch database. The real schema (fashion_store_db) comes in Day 3 to 4.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/fashion_store_dev?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}          # no default on purpose: the app must not start without it
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: update                # switches to "validate" once entities match fashion_schema.sql
     show-sql: true
     properties:
       hibernate:
