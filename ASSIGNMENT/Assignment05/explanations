@@ -1,0 +1,32 @@
+# Assignment 5: Explanations (DRAFT: rewrite in your own words before submitting)
+
+## Normalization in this design
+
+I split the data into three tables instead of one big sheet with columns like
+`student_name, city, course_name, fee, marks`.
+
+- **1NF:** every column holds one value, and every row is identified by a primary key. There are no
+  lists such as "Java, SQL" in a single cell.
+- **2NF:** in `enrollment`, `marks` and `enrolled_on` depend on the *whole* pair (student, course).
+  Facts about only the student (`city`, `email`) or only the course (`fee`, `credits`) live in their
+  own tables, so they are not repeated on every enrollment row.
+- **3NF:** no column depends on another non-key column. For example, the course fee is stored once
+  in `course`, not again beside every enrollment.
+- **Result:** changing a course fee or a student's city is done in one row, and there are no
+  contradicting copies. The many-to-many relationship is held by the bridge table `enrollment`,
+  whose foreign keys guarantee that a student and a course must exist before an enrollment can.
+
+## Transaction behaviour
+
+A transaction is a group of statements that succeeds or fails as one unit (ACID).
+
+- **Autocommit** is ON by default, so a lone statement is saved immediately. `START TRANSACTION`
+  turns that off until I end it with `COMMIT` or `ROLLBACK`.
+- **ROLLBACK demo:** I set every Java mark to 0 by mistake. Inside the transaction the average
+  showed 0.00. After `ROLLBACK` the original average (69.33) came back, so nothing was lost.
+- **COMMIT demo:** two enrolments for the same student were inserted together and made permanent
+  with `COMMIT`. Other sessions can see them only after the commit.
+- **Atomicity:** if the second insert had failed (for example, a course that does not exist), a
+  `ROLLBACK` would also undo the first insert, so I never end up with half an enrolment.
+- **Note:** DDL statements such as `CREATE TABLE` commit automatically in MySQL, so they cannot be
+  rolled back. The tables must use the InnoDB engine for transactions to work.

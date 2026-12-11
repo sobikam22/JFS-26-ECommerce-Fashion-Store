@@ -1,0 +1,189 @@
+-- =====================================================================
+-- Assignment 5: SQL and Database   (MySQL 8)
+-- Tables: student, course, enrollment
+-- Run the whole file in MySQL Workbench (lightning bolt), then screenshot each result tab.
+-- This is a throw-away test database, so it is safe to drop and recreate.
+-- =====================================================================
+DROP DATABASE IF EXISTS student_course_db;
+CREATE DATABASE student_course_db CHARACTER SET utf8mb4;
+USE student_course_db;
+
+-- ---------------------------------------------------------------------
+-- 1) TABLES with primary keys and foreign keys
+-- ---------------------------------------------------------------------
+CREATE TABLE student (
+    student_id  INT AUTO_INCREMENT PRIMARY KEY,
+    full_name   VARCHAR(100) NOT NULL,
+    email       VARCHAR(100) NOT NULL UNIQUE,
+    city        VARCHAR(50)  NOT NULL,
+    joined_on   DATE         NOT NULL
+) ENGINE = InnoDB;
+
+CREATE TABLE course (
+    course_id    INT AUTO_INCREMENT PRIMARY KEY,
+    course_name  VARCHAR(100)  NOT NULL UNIQUE,
+    credits      INT           NOT NULL CHECK (credits > 0),
+    fee          DECIMAL(10,2) NOT NULL CHECK (fee >= 0)
+) ENGINE = InnoDB;
+
+-- enrollment is the "bridge" between student and course (many-to-many).
+CREATE TABLE enrollment (
+    enrollment_id  INT AUTO_INCREMENT PRIMARY KEY,
+    student_id     INT  NOT NULL,
+    course_id      INT  NOT NULL,
+    enrolled_on    DATE NOT NULL,
+    marks          INT  NULL CHECK (marks BETWEEN 0 AND 100),   -- NULL = not graded yet
+    CONSTRAINT fk_enrollment_student FOREIGN KEY (student_id) REFERENCES student (student_id),
+    CONSTRAINT fk_enrollment_course  FOREIGN KEY (course_id)  REFERENCES course (course_id),
+    CONSTRAINT uq_student_course UNIQUE (student_id, course_id)   -- one enrollment per pair
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 2) DATA: 12 students, 5 courses, 20 enrollments
+-- ---------------------------------------------------------------------
+INSERT INTO student (student_id, full_name, email, city, joined_on) VALUES
+  (1,  'Anitha Raj',     'anitha.raj@example.com',     'Coimbatore', '2026-06-10'),
+  (2,  'Vignesh Kumar',  'vignesh.kumar@example.com',  'Chennai',    '2026-06-12'),
+  (3,  'Meena Devi',     'meena.devi@example.com',     'Madurai',    '2026-06-15'),
+  (4,  'Arjun Prakash',  'arjun.prakash@example.com',  'Coimbatore', '2026-07-01'),
+  (5,  'Divya Lakshmi',  'divya.lakshmi@example.com',  'Salem',      '2026-07-05'),
+  (6,  'Suresh Babu',    'suresh.babu@example.com',    'Chennai',    '2026-07-20'),
+  (7,  'Kavya Sri',      'kavya.sri@example.com',      'Coimbatore', '2026-08-02'),
+  (8,  'Harish Rao',     'harish.rao@example.com',     'Madurai',    '2026-08-14'),
+  (9,  'Nandhini S',     'nandhini.s@example.com',     'Trichy',     '2026-08-30'),
+  (10, 'Rahul Verma',    'rahul.verma@example.com',    'Chennai',    '2026-09-09'),
+  (11, 'Pooja Nair',     'pooja.nair@example.com',     'Salem',      '2026-09-21'),
+  (12, 'Manoj Kumar',    'manoj.kumar@example.com',    'Coimbatore', '2026-10-03');
+
+INSERT INTO course (course_id, course_name, credits, fee) VALUES
+  (1, 'Java Fundamentals', 4, 8000.00),
+  (2, 'SQL and Databases', 3, 6000.00),
+  (3, 'Spring Boot',       4, 9000.00),
+  (4, 'React Basics',      3, 7000.00),
+  (5, 'Cloud Basics',      2, 5000.00);      -- nobody has enrolled yet (useful for LEFT JOIN)
+
+INSERT INTO enrollment (student_id, course_id, enrolled_on, marks) VALUES
+  (1, 1, '2026-07-01', 85), (2, 1, '2026-07-01', 72), (3, 1, '2026-07-02', 64),
+  (4, 1, '2026-07-03', 90), (5, 1, '2026-07-03', 58), (6, 1, '2026-07-04', NULL),
+  (10, 1, '2026-09-15', 47),
+  (1, 2, '2026-08-01', 78), (2, 2, '2026-08-01', 66), (3, 2, '2026-08-02', 81),
+  (7, 2, '2026-08-05', 55), (8, 2, '2026-08-20', 70), (10, 2, '2026-09-15', 60),
+  (1, 3, '2026-09-01', 88), (4, 3, '2026-09-01', 76), (7, 3, '2026-09-02', 69),
+  (9, 3, '2026-09-05', NULL),
+  (2, 4, '2026-09-10', 91), (5, 4, '2026-09-10', 62), (6, 4, '2026-09-11', 74);
+-- Students 11 and 12 have no enrollments yet.
+
+-- ---------------------------------------------------------------------
+-- 3) SELECT with WHERE, IN, BETWEEN, LIKE
+-- ---------------------------------------------------------------------
+-- 3a) WHERE: students from Coimbatore
+SELECT student_id, full_name, city FROM student WHERE city = 'Coimbatore';
+
+-- 3b) IN: students from any of these cities
+SELECT full_name, city FROM student WHERE city IN ('Chennai', 'Madurai') ORDER BY city, full_name;
+
+-- 3c) BETWEEN: marks from 60 to 80 (both ends included)
+SELECT enrollment_id, student_id, course_id, marks FROM enrollment WHERE marks BETWEEN 60 AND 80 ORDER BY marks;
+
+-- 3d) BETWEEN on dates: students who joined in July and August 2026
+SELECT full_name, joined_on FROM student WHERE joined_on BETWEEN '2026-07-01' AND '2026-08-31' ORDER BY joined_on;
+
+-- 3e) LIKE: names starting with A  /  names containing 'ar'
+SELECT full_name FROM student WHERE full_name LIKE 'A%';
+SELECT full_name FROM student WHERE full_name LIKE '%ar%';
+
+-- 3f) Combining conditions
+SELECT course_name, credits, fee FROM course WHERE credits >= 3 AND fee < 9000 ORDER BY fee;
+
+-- ---------------------------------------------------------------------
+-- 4) INNER JOIN and LEFT JOIN
+-- ---------------------------------------------------------------------
+-- 4a) INNER JOIN: only students who HAVE an enrollment, with their course and marks
+SELECT s.full_name, c.course_name, e.marks
+FROM   student s
+INNER JOIN enrollment e ON e.student_id = s.student_id
+INNER JOIN course     c ON c.course_id  = e.course_id
+ORDER BY s.full_name, c.course_name;
+
+-- 4b) LEFT JOIN: EVERY student, even those with no enrollment (course columns come back NULL)
+SELECT s.student_id, s.full_name, c.course_name
+FROM   student s
+LEFT JOIN enrollment e ON e.student_id = s.student_id
+LEFT JOIN course     c ON c.course_id  = e.course_id
+ORDER BY s.student_id, c.course_name;
+
+-- 4c) LEFT JOIN + IS NULL ("anti-join"): students who have not enrolled in anything
+SELECT s.student_id, s.full_name
+FROM   student s
+LEFT JOIN enrollment e ON e.student_id = s.student_id
+WHERE  e.enrollment_id IS NULL;
+
+-- 4d) LEFT JOIN from the course side: courses with zero students still appear
+SELECT c.course_name, COUNT(e.enrollment_id) AS enrolled_students
+FROM   course c
+LEFT JOIN enrollment e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY c.course_id;
+
+-- ---------------------------------------------------------------------
+-- 5) GROUP BY, HAVING, COUNT, AVG : course-wise report
+-- ---------------------------------------------------------------------
+-- 5a) Course-wise report. AVG ignores NULL marks (ungraded students).
+SELECT c.course_name,
+       COUNT(e.enrollment_id)   AS students_enrolled,
+       COUNT(e.marks)           AS students_graded,
+       ROUND(AVG(e.marks), 2)   AS average_marks
+FROM   course c
+LEFT JOIN enrollment e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY c.course_id;
+
+-- 5b) HAVING filters GROUPS after counting: only courses with at least 4 students
+SELECT c.course_name, COUNT(e.enrollment_id) AS students_enrolled, ROUND(AVG(e.marks), 2) AS average_marks
+FROM   course c
+JOIN   enrollment e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) >= 4
+ORDER BY students_enrolled DESC;
+
+-- 5c) WHERE filters ROWS before grouping, HAVING filters groups after:
+--     average of marks from Chennai students only, courses with average above 65
+SELECT c.course_name, ROUND(AVG(e.marks), 2) AS chennai_average
+FROM   enrollment e
+JOIN   student s ON s.student_id = e.student_id
+JOIN   course  c ON c.course_id  = e.course_id
+WHERE  s.city = 'Chennai'
+GROUP BY c.course_id, c.course_name
+HAVING AVG(e.marks) > 65;
+
+-- ---------------------------------------------------------------------
+-- 6) TRANSACTION: COMMIT and ROLLBACK
+-- ---------------------------------------------------------------------
+SELECT @@autocommit AS autocommit_is_on;     -- 1 = every single statement commits by itself
+
+-- 6a) ROLLBACK: a mistake is undone
+SELECT 'BEFORE' AS step, course_id, ROUND(AVG(marks), 2) AS average_marks FROM enrollment WHERE course_id = 1 GROUP BY course_id;
+
+START TRANSACTION;
+UPDATE enrollment SET marks = 0 WHERE course_id = 1;          -- oops, wrong update
+SELECT 'INSIDE TRANSACTION' AS step, course_id, ROUND(AVG(marks), 2) AS average_marks FROM enrollment WHERE course_id = 1 GROUP BY course_id;
+ROLLBACK;                                                      -- undo everything since START TRANSACTION
+
+SELECT 'AFTER ROLLBACK' AS step, course_id, ROUND(AVG(marks), 2) AS average_marks FROM enrollment WHERE course_id = 1 GROUP BY course_id;
+
+-- 6b) COMMIT: two inserts succeed together and are made permanent
+START TRANSACTION;
+INSERT INTO enrollment (student_id, course_id, enrolled_on) VALUES (12, 1, '2026-12-01');
+INSERT INTO enrollment (student_id, course_id, enrolled_on) VALUES (12, 2, '2026-12-01');
+COMMIT;                                                        -- now permanent and visible to everyone
+
+SELECT s.full_name, c.course_name
+FROM   enrollment e JOIN student s ON s.student_id = e.student_id JOIN course c ON c.course_id = e.course_id
+WHERE  s.student_id = 12;
+
+-- 6c) OPTIONAL: a failing statement. Run these lines ONE AT A TIME (select a line, press Ctrl+Enter):
+--   START TRANSACTION;
+--   INSERT INTO enrollment (student_id, course_id, enrolled_on) VALUES (11, 1, '2026-12-02');   -- works
+--   INSERT INTO enrollment (student_id, course_id, enrolled_on) VALUES (11, 99, '2026-12-02');  -- ERROR 1452: no course 99
+--   ROLLBACK;                                                                                   -- the first insert is undone too
+--   SELECT * FROM enrollment WHERE student_id = 11;                                             -- empty
