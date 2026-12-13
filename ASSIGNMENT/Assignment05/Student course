@@ -1,9 +1,4 @@
--- =====================================================================
--- Assignment 5: SQL and Database   (MySQL 8)
--- Tables: student, course, enrollment
--- Run the whole file in MySQL Workbench (lightning bolt), then screenshot each result tab.
--- This is a throw-away test database, so it is safe to drop and recreate.
--- =====================================================================
+
 DROP DATABASE IF EXISTS student_course_db;
 CREATE DATABASE student_course_db CHARACTER SET utf8mb4;
 USE student_course_db;
