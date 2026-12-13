@@ -1,8 +1,4 @@
--- =====================================================================
--- Checkout transaction demo (NFR-P1: reserve stock, release on failure)
--- Run AFTER fashion_schema.sql and your seed.sql.
--- Replace variant ids 1 and 2 and user id 1 with real ids from your seed data.
--- =====================================================================
+
 USE fashion_store_db;
 
 -- ---- A) SUCCESS: both items in stock -> COMMIT ----------------------
