@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/v1/orders")
 public class OrderController {
 
     private final OrderService orderService;
@@ -22,7 +22,7 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderRequestDTO requestDTO) {
-        return new ResponseEntity<>(orderService.createOrder(requestDTO), HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(requestDTO));
     }
 
     @GetMapping("/{id}")

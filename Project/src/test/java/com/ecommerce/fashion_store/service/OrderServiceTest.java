@@ -3,15 +3,25 @@ package com.ecommerce.fashion_store.service;
 import com.ecommerce.fashion_store.dto.OrderItemRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderResponseDTO;
+import com.ecommerce.fashion_store.exception.BadRequestException;
 import com.ecommerce.fashion_store.exception.InsufficientStockException;
+import com.ecommerce.fashion_store.exception.PaymentFailedException;
 import com.ecommerce.fashion_store.exception.ResourceNotFoundException;
+import com.ecommerce.fashion_store.model.Category;
 import com.ecommerce.fashion_store.model.Order;
 import com.ecommerce.fashion_store.model.Product;
+import com.ecommerce.fashion_store.model.Variant;
+import com.ecommerce.fashion_store.payment.CardPaymentAdapter;
+import com.ecommerce.fashion_store.payment.PaymentGatewayFactory;
+import com.ecommerce.fashion_store.payment.UpiPaymentAdapter;
 import com.ecommerce.fashion_store.repository.OrderRepository;
-import com.ecommerce.fashion_store.repository.ProductRepository;
+import com.ecommerce.fashion_store.repository.VariantRepository;
+import com.ecommerce.fashion_store.shipping.ExpressShipping;
+import com.ecommerce.fashion_store.shipping.ShippingStrategyFactory;
+import com.ecommerce.fashion_store.shipping.StandardShipping;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -33,44 +43,89 @@ class OrderServiceTest {
     private OrderRepository orderRepository;
 
     @Mock
-    private ProductRepository productRepository;
+    private VariantRepository variantRepository;
 
-    @InjectMocks
     private OrderService orderService;
 
-    private Product shirt(int stock) {
-        Product p = new Product("Slim Fit Shirt", "Cotton", new BigDecimal("1000.00"), "Shirts", "M", "Blue", stock);
-        p.setId(1L);
-        return p;
+    @BeforeEach
+    void setUp() {
+        // Repositories are mocks (no database). The shipping and payment parts are the REAL classes.
+        orderService = new OrderService(
+                orderRepository,
+                variantRepository,
+                new ShippingStrategyFactory(List.of(new StandardShipping(), new ExpressShipping())),
+                new PaymentGatewayFactory(List.of(new CardPaymentAdapter(), new UpiPaymentAdapter())));
     }
 
-    private OrderRequestDTO request(long productId, int quantity) {
-        OrderRequestDTO dto = new OrderRequestDTO();
-        dto.setCustomerEmail("asha@example.com");
-        dto.setShippingAddress("12 Gandhi Road, Coimbatore");
-        dto.setOrderItems(List.of(new OrderItemRequestDTO(productId, quantity)));
-        return dto;
+    private Variant variant(long id, String price, int stock) {
+        Product product = new Product("Slim Fit Shirt", "Cotton", new Category("Shirts", null));
+        Variant v = new Variant(product, "SH-001-M-BLU", "M", "Blue", new BigDecimal(price), stock);
+        v.setId(id);
+        return v;
+    }
+
+    private OrderRequestDTO request(String shipping, String payment, long variantId, int quantity) {
+        return new OrderRequestDTO("asha@example.com", "12 Gandhi Road, Coimbatore", shipping, payment,
+                List.of(new OrderItemRequestDTO(variantId, quantity)));
     }
 
     @Test
-    void createOrder_reducesStock_andCalculatesTotal() {
-        Product product = shirt(10);
-        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+    void createOrder_standardShippingFreeAboveThreshold_paidByCard() {
+        Variant v = variant(1L, "1000.00", 10);
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(v));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        OrderResponseDTO response = orderService.createOrder(request(1L, 2));
+        OrderResponseDTO response = orderService.createOrder(request("STANDARD", "CARD", 1L, 2));
 
-        assertThat(product.getStockQuantity()).isEqualTo(8);
-        assertThat(response.getTotalAmount()).isEqualByComparingTo("2000.00");
-        assertThat(response.getStatus()).isEqualTo("PLACED");
-        assertThat(response.getOrderItems()).hasSize(1);
+        assertThat(v.getStockQty()).isEqualTo(8);
+        assertThat(response.shippingFee()).isEqualByComparingTo("0");
+        assertThat(response.totalAmount()).isEqualByComparingTo("2000.00");
+        assertThat(response.status()).isEqualTo("PAID");
+        assertThat(response.paymentReference()).startsWith("CARD-");
+        assertThat(response.orderItems()).hasSize(1);
+    }
+
+    @Test
+    void createOrder_smallOrder_paysStandardShippingFee() {
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(variant(1L, "1000.00", 10)));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponseDTO response = orderService.createOrder(request(null, "UPI", 1L, 1));
+
+        assertThat(response.shippingMethod()).isEqualTo("STANDARD");
+        assertThat(response.shippingFee()).isEqualByComparingTo("99.00");
+        assertThat(response.totalAmount()).isEqualByComparingTo("1099.00");
+        assertThat(response.paymentReference()).startsWith("UPI-");
+    }
+
+    @Test
+    void createOrder_expressShipping_addsExpressFee() {
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(variant(1L, "1000.00", 10)));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponseDTO response = orderService.createOrder(request("express", "CARD", 1L, 3));
+
+        assertThat(response.shippingFee()).isEqualByComparingTo("199.00");
+        assertThat(response.totalAmount()).isEqualByComparingTo("3199.00");
+    }
+
+    @Test
+    void createOrder_whenPaymentDeclined_throws_andOrderIsNotSaved() {
+        // 2 x 60,000 = 120,000 which is above the gateway limit.
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(variant(1L, "60000.00", 10)));
+
+        assertThatThrownBy(() -> orderService.createOrder(request("STANDARD", "CARD", 1L, 2)))
+                .isInstanceOf(PaymentFailedException.class)
+                .hasMessageContaining("declined");
+
+        verify(orderRepository, never()).save(any());
     }
 
     @Test
     void createOrder_whenStockTooLow_throws_andSavesNothing() {
-        when(productRepository.findById(1L)).thenReturn(Optional.of(shirt(1)));
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(variant(1L, "1000.00", 1)));
 
-        assertThatThrownBy(() -> orderService.createOrder(request(1L, 5)))
+        assertThatThrownBy(() -> orderService.createOrder(request("STANDARD", "CARD", 1L, 5)))
                 .isInstanceOf(InsufficientStockException.class)
                 .hasMessageContaining("Insufficient stock");
 
@@ -78,12 +133,21 @@ class OrderServiceTest {
     }
 
     @Test
-    void createOrder_whenProductMissing_throwsNotFound() {
-        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+    void createOrder_whenVariantMissing_throwsNotFound() {
+        when(variantRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> orderService.createOrder(request(99L, 1)))
+        assertThatThrownBy(() -> orderService.createOrder(request("STANDARD", "CARD", 99L, 1)))
                 .isInstanceOf(ResourceNotFoundException.class);
 
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void createOrder_withUnknownPaymentMethod_failsBeforeTouchingTheDatabase() {
+        assertThatThrownBy(() -> orderService.createOrder(request("STANDARD", "bitcoin", 1L, 1)))
+                .isInstanceOf(BadRequestException.class);
+
+        verify(variantRepository, never()).findById(any());
         verify(orderRepository, never()).save(any());
     }
 

@@ -4,30 +4,24 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+
 import java.util.List;
 
-public class OrderRequestDTO {
+public record OrderRequestDTO(
+        @NotBlank(message = "Customer email is required")
+        @Email(message = "Invalid email format")
+        String customerEmail,
 
-    @NotBlank(message = "Customer email is required")
-    @Email(message = "Invalid email format")
-    private String customerEmail;
+        @NotBlank(message = "Shipping address is required")
+        String shippingAddress,
 
-    @NotBlank(message = "Shipping address is required")
-    private String shippingAddress;
+        // Optional: STANDARD (default) or EXPRESS.
+        String shippingMethod,
 
-    @NotEmpty(message = "Order must contain at least one item")
-    @Valid
-    private List<OrderItemRequestDTO> orderItems;
+        @NotBlank(message = "Payment method is required (CARD or UPI)")
+        String paymentMethod,
 
-    public OrderRequestDTO() {}
-
-    // Getters and Setters
-    public String getCustomerEmail() { return customerEmail; }
-    public void setCustomerEmail(String customerEmail) { this.customerEmail = customerEmail; }
-
-    public String getShippingAddress() { return shippingAddress; }
-    public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
-
-    public List<OrderItemRequestDTO> getOrderItems() { return orderItems; }
-    public void setOrderItems(List<OrderItemRequestDTO> orderItems) { this.orderItems = orderItems; }
+        @NotEmpty(message = "Order must contain at least one item")
+        @Valid
+        List<OrderItemRequestDTO> orderItems) {
 }

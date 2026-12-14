@@ -4,13 +4,17 @@ import com.ecommerce.fashion_store.dto.OrderItemRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderItemResponseDTO;
 import com.ecommerce.fashion_store.dto.OrderRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderResponseDTO;
-import com.ecommerce.fashion_store.exception.InsufficientStockException;
+import com.ecommerce.fashion_store.exception.PaymentFailedException;
 import com.ecommerce.fashion_store.exception.ResourceNotFoundException;
 import com.ecommerce.fashion_store.model.Order;
-import com.ecommerce.fashion_store.model.OrderItem;
-import com.ecommerce.fashion_store.model.Product;
+import com.ecommerce.fashion_store.model.Variant;
+import com.ecommerce.fashion_store.payment.PaymentGateway;
+import com.ecommerce.fashion_store.payment.PaymentGatewayFactory;
+import com.ecommerce.fashion_store.payment.PaymentResult;
 import com.ecommerce.fashion_store.repository.OrderRepository;
-import com.ecommerce.fashion_store.repository.ProductRepository;
+import com.ecommerce.fashion_store.repository.VariantRepository;
+import com.ecommerce.fashion_store.shipping.ShippingCostStrategy;
+import com.ecommerce.fashion_store.shipping.ShippingStrategyFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,47 +25,59 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final ProductRepository productRepository;
+    private final VariantRepository variantRepository;
+    private final ShippingStrategyFactory shippingStrategyFactory;
+    private final PaymentGatewayFactory paymentGatewayFactory;
 
-    // Constructor injection: fields are final, and a unit test can pass mocks in directly.
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository,
+                        VariantRepository variantRepository,
+                        ShippingStrategyFactory shippingStrategyFactory,
+                        PaymentGatewayFactory paymentGatewayFactory) {
         this.orderRepository = orderRepository;
-        this.productRepository = productRepository;
+        this.variantRepository = variantRepository;
+        this.shippingStrategyFactory = shippingStrategyFactory;
+        this.paymentGatewayFactory = paymentGatewayFactory;
     }
 
-    // One transaction: if ANY item fails, every stock change made so far is rolled back.
+    // One transaction: stock is reduced, shipping is priced, the payment is taken and the order is saved.
+    // If ANY step throws (stock, payment, ...), the stock changes made so far are rolled back.
     @Transactional
-    public OrderResponseDTO createOrder(OrderRequestDTO requestDTO) {
-        Order order = new Order();
-        order.setCustomerEmail(requestDTO.getCustomerEmail());
-        order.setShippingAddress(requestDTO.getShippingAddress());
-        order.setStatus("PLACED");
+    public OrderResponseDTO createOrder(OrderRequestDTO request) {
+        // Fail fast: reject an unknown shipping or payment method before touching the database.
+        ShippingCostStrategy shipping = shippingStrategyFactory.get(request.shippingMethod());
+        PaymentGateway gateway = paymentGatewayFactory.get(request.paymentMethod());
 
-        BigDecimal totalAmount = BigDecimal.ZERO;
+        Order.Builder builder = Order.builder()
+                .customerEmail(request.customerEmail())
+                .shippingAddress(request.shippingAddress());
 
-        for (OrderItemRequestDTO itemDTO : requestDTO.getOrderItems()) {
-            Product product = productRepository.findById(itemDTO.getProductId())
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (OrderItemRequestDTO item : request.orderItems()) {
+            Variant variant = variantRepository.findById(item.variantId())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Product not found with ID: " + itemDTO.getProductId()));
+                            "Variant not found with ID: " + item.variantId()));
 
-            if (product.getStockQuantity() < itemDTO.getQuantity()) {
-                throw new InsufficientStockException("Insufficient stock for product: " + product.getName()
-                        + " (Available: " + product.getStockQuantity()
-                        + ", Requested: " + itemDTO.getQuantity() + ")");
-            }
+            variant.reduceStock(item.quantity());
 
-            // No productRepository.save() needed: the product is a managed entity inside the
-            // transaction, so JPA writes the changed stock automatically at commit (dirty checking).
-            product.setStockQuantity(product.getStockQuantity() - itemDTO.getQuantity());
-
-            BigDecimal subTotal = product.getPrice().multiply(BigDecimal.valueOf(itemDTO.getQuantity()));
-            totalAmount = totalAmount.add(subTotal);
-
-            // Price is copied onto the item, so a later price change cannot rewrite old orders.
-            order.addOrderItem(new OrderItem(order, product, itemDTO.getQuantity(), product.getPrice()));
+            subtotal = subtotal.add(variant.getPrice().multiply(BigDecimal.valueOf(item.quantity())));
+            builder.addItem(variant, item.quantity(), variant.getPrice());
         }
 
-        order.setTotalAmount(totalAmount);
+        BigDecimal shippingFee = shipping.cost(subtotal);
+        BigDecimal total = subtotal.add(shippingFee);
+
+        PaymentResult payment = gateway.charge(total);
+        if (!payment.success()) {
+            throw new PaymentFailedException(payment.message());
+        }
+
+        Order order = builder
+                .shipping(shipping.code(), shippingFee)
+                .totalAmount(total)
+                .paymentReference(payment.reference())
+                .status("PAID")
+                .build();
+
         return mapToResponseDTO(orderRepository.save(order));
     }
 
@@ -74,17 +90,16 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderResponseDTO> getAllOrders() {
-        return orderRepository.findAll().stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+        return orderRepository.findAll().stream().map(this::mapToResponseDTO).toList();
     }
 
     private OrderResponseDTO mapToResponseDTO(Order order) {
-        List<OrderItemResponseDTO> itemDTOs = order.getOrderItems().stream()
+        List<OrderItemResponseDTO> items = order.getOrderItems().stream()
                 .map(item -> new OrderItemResponseDTO(
                         item.getId(),
-                        item.getProduct().getId(),
-                        item.getProduct().getName(),
+                        item.getVariant().getId(),
+                        item.getVariant().getSku(),
+                        item.getVariant().getProduct().getName(),
                         item.getQuantity(),
                         item.getPriceAtPurchase(),
                         item.getPriceAtPurchase().multiply(BigDecimal.valueOf(item.getQuantity()))))
@@ -94,9 +109,12 @@ public class OrderService {
                 order.getId(),
                 order.getCustomerEmail(),
                 order.getShippingAddress(),
+                order.getShippingMethod(),
+                order.getShippingFee(),
                 order.getTotalAmount(),
                 order.getStatus(),
+                order.getPaymentReference(),
                 order.getOrderDate(),
-                itemDTOs);
+                items);
     }
 }
