@@ -35,6 +35,12 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "Conflict", "Stock changed while you were ordering. Please try again.");
     }
 
+    // The order is in a state that does not allow this change (for example SHIPPED -> CANCELLED).
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidTransition(InvalidStatusTransitionException ex) {
+        return error(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+    }
+
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(BadRequestException ex) {
         return error(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());

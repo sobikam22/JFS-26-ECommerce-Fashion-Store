@@ -4,9 +4,13 @@ import com.ecommerce.fashion_store.dto.OrderItemRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderItemResponseDTO;
 import com.ecommerce.fashion_store.dto.OrderRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderResponseDTO;
+import com.ecommerce.fashion_store.dto.OrderStatusUpdateDTO;
+import com.ecommerce.fashion_store.exception.BadRequestException;
+import com.ecommerce.fashion_store.exception.InvalidStatusTransitionException;
 import com.ecommerce.fashion_store.exception.PaymentFailedException;
 import com.ecommerce.fashion_store.exception.ResourceNotFoundException;
 import com.ecommerce.fashion_store.model.Order;
+import com.ecommerce.fashion_store.model.OrderStatus;
 import com.ecommerce.fashion_store.model.Variant;
 import com.ecommerce.fashion_store.payment.PaymentGateway;
 import com.ecommerce.fashion_store.payment.PaymentGatewayFactory;
@@ -19,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -57,6 +63,10 @@ public class OrderService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Variant not found with ID: " + item.variantId()));
 
+            if (!variant.getProduct().isActive()) {
+                throw new BadRequestException("Product is no longer available: " + variant.getProduct().getName());
+            }
+
             variant.reduceStock(item.quantity());
 
             subtotal = subtotal.add(variant.getPrice().multiply(BigDecimal.valueOf(item.quantity())));
@@ -75,10 +85,36 @@ public class OrderService {
                 .shipping(shipping.code(), shippingFee)
                 .totalAmount(total)
                 .paymentReference(payment.reference())
-                .status("PAID")
+                .status(OrderStatus.PAID.name())
                 .build();
 
         return mapToResponseDTO(orderRepository.save(order));
+    }
+
+    // Order tracking: move an order along PAID -> SHIPPED -> DELIVERED, or cancel it before it ships.
+    @Transactional
+    public OrderResponseDTO updateOrderStatus(Long id, OrderStatusUpdateDTO request) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with ID: " + id));
+
+        OrderStatus current = OrderStatus.from(order.getStatus());
+        OrderStatus target = OrderStatus.from(request.status());
+
+        if (!current.canMoveTo(target)) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot change an order from " + current + " to " + target);
+        }
+
+        if (target == OrderStatus.CANCELLED) {
+            // The goods never left the shop, so the reserved stock goes back on the shelf.
+            order.getOrderItems().forEach(item -> item.getVariant().increaseStock(item.getQuantity()));
+        }
+        if (target == OrderStatus.DELIVERED) {
+            order.setDeliveredAt(LocalDateTime.now(ZoneOffset.UTC));
+        }
+
+        order.setStatus(target.name());
+        return mapToResponseDTO(order);   // managed entity: JPA saves the change at commit
     }
 
     @Transactional(readOnly = true)
@@ -88,9 +124,13 @@ public class OrderService {
         return mapToResponseDTO(order);
     }
 
+    // Until login exists, tracking is by email. It becomes "my orders" (from the JWT) with Spring Security.
     @Transactional(readOnly = true)
-    public List<OrderResponseDTO> getAllOrders() {
-        return orderRepository.findAll().stream().map(this::mapToResponseDTO).toList();
+    public List<OrderResponseDTO> getOrders(String customerEmail) {
+        List<Order> orders = (customerEmail == null || customerEmail.isBlank())
+                ? orderRepository.findAll()
+                : orderRepository.findByCustomerEmail(customerEmail.trim());
+        return orders.stream().map(this::mapToResponseDTO).toList();
     }
 
     private OrderResponseDTO mapToResponseDTO(Order order) {
@@ -115,6 +155,7 @@ public class OrderService {
                 order.getStatus(),
                 order.getPaymentReference(),
                 order.getOrderDate(),
+                order.getDeliveredAt(),
                 items);
     }
 }

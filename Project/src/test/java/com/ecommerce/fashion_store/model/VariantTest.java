@@ -60,4 +60,25 @@ class VariantTest {
 
         assertThat(v.getStockQty()).isEqualTo(9);
     }
+
+    @Test
+    void replaceStock_setsTheExactQuantity() {
+        Variant v = variant(5);
+
+        v.replaceStock(40);
+        v.replaceStock(40);   // same request twice: same result (idempotent)
+
+        assertThat(v.getStockQty()).isEqualTo(40);
+    }
+
+    @Test
+    void replaceStock_canSetZero_butNotNegative() {
+        Variant v = variant(5);
+
+        v.replaceStock(0);
+        assertThat(v.getStockQty()).isZero();
+
+        assertThatThrownBy(() -> v.replaceStock(-1)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(v.getStockQty()).isZero();
+    }
 }

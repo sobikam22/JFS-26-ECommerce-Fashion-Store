@@ -14,5 +14,6 @@ public record OrderResponseDTO(
         String status,
         String paymentReference,
         LocalDateTime orderDate,
+        LocalDateTime deliveredAt,
         List<OrderItemResponseDTO> orderItems) {
 }

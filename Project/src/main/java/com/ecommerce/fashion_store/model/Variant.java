@@ -69,6 +69,15 @@ public class Variant {
         stockQty += quantity;
     }
 
+    // Admin stock count (set the shelf quantity). Sales use reduceStock() instead.
+    // Setting an absolute value is idempotent: sending the same request twice gives the same result.
+    public void replaceStock(int newQuantity) {
+        if (newQuantity < 0) {
+            throw new IllegalArgumentException("Stock cannot be negative");
+        }
+        this.stockQty = newQuantity;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

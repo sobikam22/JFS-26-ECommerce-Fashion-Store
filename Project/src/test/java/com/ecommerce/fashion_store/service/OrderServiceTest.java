@@ -158,4 +158,18 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.getOrderById(7L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void createOrder_whenProductWasDeactivated_isRefused() {
+        Variant v = variant(1L, "1000.00", 10);
+        v.getProduct().setActive(false);
+        when(variantRepository.findById(1L)).thenReturn(Optional.of(v));
+
+        assertThatThrownBy(() -> orderService.createOrder(request("STANDARD", "CARD", 1L, 1)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("no longer available");
+
+        assertThat(v.getStockQty()).isEqualTo(10);
+        verify(orderRepository, never()).save(any());
+    }
 }

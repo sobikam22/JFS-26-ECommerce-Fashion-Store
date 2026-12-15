@@ -2,6 +2,7 @@ package com.ecommerce.fashion_store.controller;
 
 import com.ecommerce.fashion_store.dto.OrderRequestDTO;
 import com.ecommerce.fashion_store.dto.OrderResponseDTO;
+import com.ecommerce.fashion_store.dto.OrderStatusUpdateDTO;
 import com.ecommerce.fashion_store.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,8 +31,16 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
+    // GET /api/v1/orders  or  GET /api/v1/orders?customerEmail=asha@example.com
     @GetMapping
-    public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
-        return ResponseEntity.ok(orderService.getAllOrders());
+    public ResponseEntity<List<OrderResponseDTO>> getOrders(@RequestParam(required = false) String customerEmail) {
+        return ResponseEntity.ok(orderService.getOrders(customerEmail));
+    }
+
+    // PATCH because only one field of the order changes. Body: {"status":"SHIPPED"}
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderResponseDTO> updateStatus(@PathVariable Long id,
+                                                         @Valid @RequestBody OrderStatusUpdateDTO request) {
+        return ResponseEntity.ok(orderService.updateOrderStatus(id, request));
     }
 }

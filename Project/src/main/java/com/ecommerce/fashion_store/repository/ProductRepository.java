@@ -9,8 +9,10 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    // "CategoryId" is read as category.id
-    List<Product> findByCategoryId(Long categoryId);
+    // Customers only see active products. "ActiveTrue" is read as: active = true.
+    List<Product> findByActiveTrue();
 
-    List<Product> findByNameContainingIgnoreCase(String name);
+    List<Product> findByCategoryIdAndActiveTrue(Long categoryId);
+
+    List<Product> findByNameContainingIgnoreCaseAndActiveTrue(String name);
 }
