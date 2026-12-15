@@ -11,6 +11,7 @@ The other folders hold the daily work, assignments and labs.
 | `HCLDailytasks/` | Daily hands-on tasks, one folder per day (Core Java, collections, streams, SQL) |
 | `ASSIGNMENT/` | Module assignments |
 | `LABEXERCISE/` | Lab exercises |
+| `ASSESSMENT/` | Assessment answers with screenshots |
 
 ## Capstone: what the store does
 
@@ -23,14 +24,19 @@ view sales by category.
 
 | Area | Status |
 |---|---|
-| Product API (create, list, get, filter, search) | Done (basic version) |
-| Orders: stock check, price snapshot, transactional rollback | Done, unit tested |
-| Database design: ER diagram, schema, seed data, reports | Done (`Project/database/`) |
-| Categories and size/colour variants | In progress |
-| Cart, wishlist | Planned |
-| Returns and refunds, admin sales report | Planned |
+| Categories, products and size/colour variants (create, read, update, soft delete) | Done |
+| REST verbs: GET, POST, PUT, PATCH, DELETE with proper status codes | Done |
+| Orders: stock check, price snapshot, transactional rollback, optimistic locking | Done |
+| Shipping cost (Strategy), payment gateways (Adapter + Factory), order creation (Builder) | Done |
+| Order status flow: paid, shipped, delivered, cancelled (cancel returns the stock) | Done |
+| Bestsellers report (Java streams) | Done |
+| Database design: ER diagram, schema, seed data, reports (`Project/database/`) | Done |
+| Unit tests: 77 (JUnit 5, Mockito) | Done |
+| Filtering by size, colour and price; pagination and sorting | Planned |
+| Error bodies as `ProblemDetail`; Swagger/OpenAPI documentation | Planned |
 | Authentication and roles (Spring Security, JWT) | Planned |
-| Swagger/OpenAPI, pagination, API versioning | Planned |
+| Cart, wishlist, returns and refunds, sales by category | Planned |
+| Frontend (React) | Planned |
 
 ## Tech stack
 
@@ -48,12 +54,17 @@ Java 21, Spring Boot 4.1.1, Spring Data JPA (Hibernate), MySQL 8, Maven, JUnit 5
    ./mvnw spring-boot:run          # Windows: .\mvnw.cmd spring-boot:run
    ./mvnw clean test               # run the tests
    ```
-   The API starts on http://localhost:8080 (for example `GET /api/products`).
+   The API starts on http://localhost:8080 under `/api/v1` (for example `GET /api/v1/products`).
+   The database `fashion_store_dev` is created automatically.
 
-## Database files
+## Documentation in `Project/`
 
-`Project/database/` has the ER diagram (`er-diagram.md`), `fashion_schema.sql`, `seed.sql`,
-`queries.sql` (business reports) and `checkout_transaction.sql` (stock reservation demo).
+| File | What it explains |
+|---|---|
+| `docs/rest-design.md` | Every endpoint, its HTTP method, status codes, and why PUT, PATCH, DELETE and POST are used as they are |
+| `docs/design-patterns.md` | Where each design pattern is used, and the known limits of the design |
+| `docs/api-tests.md` | Step by step requests to try the API in Postman, with the expected results |
+| `database/` | ER diagram (`er-diagram.md`), `fashion_schema.sql`, `seed.sql`, `queries.sql` (reports), `checkout_transaction.sql` |
 
 ## AI usage
 
