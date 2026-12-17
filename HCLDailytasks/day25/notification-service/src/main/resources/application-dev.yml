@@ -1,0 +1,5 @@
+
+notification:
+  sender: Development Team
+  max-retries: 2
+  enabled: true

@@ -1,0 +1,19 @@
+
+spring:
+  application:
+    name: notification-service
+
+notification:
+  sender: Development Team
+  max-retries: 2
+  enabled: true
+  
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
