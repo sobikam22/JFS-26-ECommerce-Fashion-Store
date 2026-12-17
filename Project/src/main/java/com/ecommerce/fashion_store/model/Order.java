@@ -9,7 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "orders")
+// Index for "my orders": find a customer's orders, newest first.
+@Table(name = "orders",
+        indexes = @Index(name = "idx_orders_customer_date", columnList = "customer_email, order_date"))
 public class Order {
 
     @Id

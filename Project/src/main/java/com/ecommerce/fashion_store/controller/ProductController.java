@@ -1,8 +1,10 @@
 package com.ecommerce.fashion_store.controller;
 
+import com.ecommerce.fashion_store.dto.PageResponseDTO;
 import com.ecommerce.fashion_store.dto.ProductPatchDTO;
 import com.ecommerce.fashion_store.dto.ProductRequestDTO;
 import com.ecommerce.fashion_store.dto.ProductResponseDTO;
+import com.ecommerce.fashion_store.dto.ProductSearchCriteria;
 import com.ecommerce.fashion_store.dto.ProductUpdateDTO;
 import com.ecommerce.fashion_store.dto.StockUpdateDTO;
 import com.ecommerce.fashion_store.dto.VariantRequestDTO;
@@ -14,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -31,21 +33,28 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.createProduct(request));
     }
 
-    // Optional filter: GET /api/v1/products?categoryId=2
+    // GET /api/v1/products?categoryId=2&name=shirt&size=M&colour=blue&minPrice=500&maxPrice=2000&page=0&pageSize=20&sort=name,asc
+    // Every parameter is optional. The answer is one page, plus where we are in the whole list.
     @GetMapping
-    public ResponseEntity<List<ProductResponseDTO>> getAllProducts(
-            @RequestParam(required = false) Long categoryId) {
-        return ResponseEntity.ok(productService.getAllProducts(categoryId));
+    public ResponseEntity<PageResponseDTO<ProductResponseDTO>> searchProducts(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String size,
+            @RequestParam(required = false) String colour,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(defaultValue = "name,asc") String sort) {
+
+        ProductSearchCriteria criteria =
+                new ProductSearchCriteria(categoryId, name, size, colour, minPrice, maxPrice);
+        return ResponseEntity.ok(productService.searchProducts(criteria, page, pageSize, sort));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
-    }
-
-    @GetMapping("/search")
-    public ResponseEntity<List<ProductResponseDTO>> searchByName(@RequestParam String name) {
-        return ResponseEntity.ok(productService.searchByName(name));
     }
 
     // PUT replaces the editable fields (all required).

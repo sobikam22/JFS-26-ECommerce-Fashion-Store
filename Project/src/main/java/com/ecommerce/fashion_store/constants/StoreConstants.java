@@ -22,4 +22,11 @@ public final class StoreConstants {
     public static final List<String> REVENUE_STATUSES = List.of("PAID", "SHIPPED", "DELIVERED");
 
     public static final int MAX_REPORT_LIMIT = 20;
+
+    // Paging for list endpoints (NFR: default page 20, never more than 100).
+    public static final int DEFAULT_PAGE_SIZE = 20;
+    public static final int MAX_PAGE_SIZE = 100;
+
+    // Product lists may be sorted by these fields only (a whitelist stops sorting by anything odd).
+    public static final List<String> PRODUCT_SORT_FIELDS = List.of("name", "createdAt");
 }

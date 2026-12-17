@@ -6,7 +6,9 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "variant")
+// Index for the customer filter: size + colour + price (the search query in ProductRepository).
+@Table(name = "variant",
+        indexes = @Index(name = "idx_variant_filter", columnList = "size, colour, price"))
 public class Variant {
 
     @Id

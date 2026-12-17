@@ -1,8 +1,10 @@
 package com.ecommerce.fashion_store.service;
 
+import com.ecommerce.fashion_store.dto.PageResponseDTO;
 import com.ecommerce.fashion_store.dto.ProductPatchDTO;
 import com.ecommerce.fashion_store.dto.ProductRequestDTO;
 import com.ecommerce.fashion_store.dto.ProductResponseDTO;
+import com.ecommerce.fashion_store.dto.ProductSearchCriteria;
 import com.ecommerce.fashion_store.dto.ProductUpdateDTO;
 import com.ecommerce.fashion_store.dto.StockUpdateDTO;
 import com.ecommerce.fashion_store.dto.VariantRequestDTO;
@@ -19,9 +21,15 @@ import com.ecommerce.fashion_store.repository.ProductRepository;
 import com.ecommerce.fashion_store.repository.VariantRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -30,6 +38,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -162,19 +172,106 @@ class ProductServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
-    @Test
-    void getAllProducts_withoutCategory_listsActiveProducts() {
-        when(productRepository.findByActiveTrue()).thenReturn(List.of(existingProduct()));
+    // ---------- search: filters, paging, sorting ----------
 
-        assertThat(productService.getAllProducts(null)).hasSize(1);
+    private ProductSearchCriteria noFilters() {
+        return new ProductSearchCriteria(null, null, null, null, null, null);
     }
 
     @Test
-    void getAllProducts_withCategory_filtersByThatCategory() {
-        when(productRepository.findByCategoryIdAndActiveTrue(2L)).thenReturn(List.of(existingProduct()));
+    void search_returnsTheItemsAndWhereWeAreInTheList() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "name"));
+        when(productRepository.search(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(existingProduct()), pageable, 1));
 
-        assertThat(productService.getAllProducts(2L)).hasSize(1);
-        verify(productRepository, never()).findByActiveTrue();
+        PageResponseDTO<ProductResponseDTO> result = productService.searchProducts(noFilters(), 0, 20, "name,asc");
+
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.content().get(0).variants()).hasSize(2);
+        assertThat(result.page()).isEqualTo(0);
+        assertThat(result.pageSize()).isEqualTo(20);
+        assertThat(result.totalElements()).isEqualTo(1L);
+        assertThat(result.totalPages()).isEqualTo(1);
+    }
+
+    @Test
+    void search_buildsTheRequestedPageAndSort() {
+        when(productRepository.search(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(2, 5), 0));
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+
+        productService.searchProducts(noFilters(), 2, 5, "createdAt,desc");
+
+        verify(productRepository).search(any(), any(), any(), any(), any(), any(), captor.capture());
+        assertThat(captor.getValue().getPageNumber()).isEqualTo(2);
+        assertThat(captor.getValue().getPageSize()).isEqualTo(5);
+        assertThat(captor.getValue().getSort().toString()).isEqualTo("createdAt: DESC");
+    }
+
+    @Test
+    void search_withoutASort_sortsByNameAscending() {
+        when(productRepository.search(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+
+        productService.searchProducts(noFilters(), 0, 20, null);
+
+        verify(productRepository).search(any(), any(), any(), any(), any(), any(), captor.capture());
+        assertThat(captor.getValue().getSort().toString()).isEqualTo("name: ASC");
+    }
+
+    @Test
+    void search_passesEveryFilterToTheRepository() {
+        when(productRepository.search(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+        productService.searchProducts(new ProductSearchCriteria(
+                2L, " shirt ", "M", "Blue", new BigDecimal("500"), new BigDecimal("2000")), 0, 20, "name,asc");
+
+        verify(productRepository).search(eq(2L), eq("shirt"), eq("M"), eq("Blue"),
+                eq(new BigDecimal("500")), eq(new BigDecimal("2000")), any());
+    }
+
+    @Test
+    void search_treatsBlankTextFiltersAsNoFilter() {
+        when(productRepository.search(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+        productService.searchProducts(new ProductSearchCriteria(null, "  ", "", " ", null, null), 0, 20, "name,asc");
+
+        verify(productRepository).search(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), any());
+    }
+
+    @Test
+    void search_rejectsBadPaging_beforeTouchingTheDatabase() {
+        assertThatThrownBy(() -> productService.searchProducts(noFilters(), -1, 20, "name,asc"))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> productService.searchProducts(noFilters(), 0, 0, "name,asc"))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> productService.searchProducts(noFilters(), 0, 101, "name,asc"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("100");
+
+        verify(productRepository, never()).search(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void search_rejectsMinPriceAboveMaxPrice() {
+        ProductSearchCriteria criteria = new ProductSearchCriteria(
+                null, null, null, null, new BigDecimal("900"), new BigDecimal("100"));
+
+        assertThatThrownBy(() -> productService.searchProducts(criteria, 0, 20, "name,asc"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("minPrice");
+    }
+
+    @Test
+    void search_rejectsUnknownSortFieldOrDirection() {
+        assertThatThrownBy(() -> productService.searchProducts(noFilters(), 0, 20, "price,asc"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("price");
+        assertThatThrownBy(() -> productService.searchProducts(noFilters(), 0, 20, "name,sideways"))
+                .isInstanceOf(BadRequestException.class);
     }
 
     // ---------- PUT / PATCH / DELETE on the product ----------

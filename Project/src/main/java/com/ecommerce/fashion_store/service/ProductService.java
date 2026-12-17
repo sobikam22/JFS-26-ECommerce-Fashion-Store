@@ -1,8 +1,11 @@
 package com.ecommerce.fashion_store.service;
 
+import com.ecommerce.fashion_store.constants.StoreConstants;
+import com.ecommerce.fashion_store.dto.PageResponseDTO;
 import com.ecommerce.fashion_store.dto.ProductPatchDTO;
 import com.ecommerce.fashion_store.dto.ProductRequestDTO;
 import com.ecommerce.fashion_store.dto.ProductResponseDTO;
+import com.ecommerce.fashion_store.dto.ProductSearchCriteria;
 import com.ecommerce.fashion_store.dto.ProductUpdateDTO;
 import com.ecommerce.fashion_store.dto.StockUpdateDTO;
 import com.ecommerce.fashion_store.dto.VariantRequestDTO;
@@ -17,6 +20,10 @@ import com.ecommerce.fashion_store.model.Variant;
 import com.ecommerce.fashion_store.repository.CategoryRepository;
 import com.ecommerce.fashion_store.repository.ProductRepository;
 import com.ecommerce.fashion_store.repository.VariantRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -93,18 +100,33 @@ public class ProductService {
         return toResponse(product);
     }
 
+    // Customers search by any mix of filters, one page at a time.
     @Transactional(readOnly = true)
-    public List<ProductResponseDTO> getAllProducts(Long categoryId) {
-        List<Product> products = categoryId == null
-                ? productRepository.findByActiveTrue()
-                : productRepository.findByCategoryIdAndActiveTrue(categoryId);
-        return products.stream().map(this::toResponse).toList();
-    }
+    public PageResponseDTO<ProductResponseDTO> searchProducts(ProductSearchCriteria criteria,
+                                                              int page, int pageSize, String sort) {
+        if (page < 0) {
+            throw new BadRequestException("page must be 0 or more");
+        }
+        if (pageSize < 1 || pageSize > StoreConstants.MAX_PAGE_SIZE) {
+            throw new BadRequestException("pageSize must be between 1 and " + StoreConstants.MAX_PAGE_SIZE);
+        }
+        if (criteria.minPrice() != null && criteria.maxPrice() != null
+                && criteria.minPrice().compareTo(criteria.maxPrice()) > 0) {
+            throw new BadRequestException("minPrice must not be greater than maxPrice");
+        }
 
-    @Transactional(readOnly = true)
-    public List<ProductResponseDTO> searchByName(String name) {
-        return productRepository.findByNameContainingIgnoreCaseAndActiveTrue(name)
-                .stream().map(this::toResponse).toList();
+        Pageable pageable = PageRequest.of(page, pageSize, parseSort(sort));
+
+        Page<Product> result = productRepository.search(
+                criteria.categoryId(),
+                blankToNull(criteria.name()),
+                blankToNull(criteria.size()),
+                blankToNull(criteria.colour()),
+                criteria.minPrice(),
+                criteria.maxPrice(),
+                pageable);
+
+        return PageResponseDTO.of(result.map(this::toResponse));
     }
 
     // ------------------------------------------------------------------
@@ -179,6 +201,33 @@ public class ProductService {
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    // "name,desc" -> Sort. Only whitelisted fields are accepted.
+    private Sort parseSort(String sort) {
+        String text = (sort == null || sort.isBlank()) ? "name,asc" : sort;
+        String[] parts = text.split(",");
+
+        String field = parts[0].trim();
+        if (!StoreConstants.PRODUCT_SORT_FIELDS.contains(field)) {
+            throw new BadRequestException("Cannot sort by " + field
+                    + ". Use one of " + StoreConstants.PRODUCT_SORT_FIELDS);
+        }
+
+        Sort.Direction direction = Sort.Direction.ASC;
+        if (parts.length > 1) {
+            String d = parts[1].trim();
+            if (d.equalsIgnoreCase("desc")) {
+                direction = Sort.Direction.DESC;
+            } else if (!d.equalsIgnoreCase("asc")) {
+                throw new BadRequestException("Sort direction must be asc or desc");
+            }
+        }
+        return Sort.by(direction, field);
+    }
+
+    private String blankToNull(String text) {
+        return (text == null || text.isBlank()) ? null : text.trim();
+    }
 
     private Product findProduct(Long id) {
         return productRepository.findById(id)
