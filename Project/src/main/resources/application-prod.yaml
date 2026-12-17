@@ -1,0 +1,16 @@
+# A PROFILE: extra settings that apply only when the "prod" profile is switched on.
+# Run it with:   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=prod"
+# Everything not listed here still comes from application.yaml.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate              # only CHECK that the tables match the entities, never change them
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    root: WARN
+    com.ecommerce.fashion_store: INFO

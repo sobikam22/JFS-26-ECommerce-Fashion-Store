@@ -5,17 +5,22 @@ spring:
   application:
     name: fashion-store
   datasource:
-    # Day 1 uses a scratch database. The real schema (fashion_store_db) comes in Day 3 to 4.
+    # The scratch database. The real schema (fashion_store_db) comes later with security and users.
     url: ${DB_URL:jdbc:mysql://localhost:3306/fashion_store_dev?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}          # no default on purpose: the app must not start without it
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
+    # false = no database work outside the service methods. Every service method is @Transactional
+    # and builds its DTO inside, so nothing lazy is read after the transaction ends.
+    open-in-view: false
     hibernate:
-      ddl-auto: update                # switches to "validate" once entities match fashion_schema.sql
+      ddl-auto: update                # the "prod" profile switches this to validate
     show-sql: true
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.MySQLDialect
+        # Fixes most N+1 problems: lazy variants and categories are loaded 50 at a time,
+        # so a page of 20 products needs 2 or 3 queries instead of 21.
+        default_batch_fetch_size: 50

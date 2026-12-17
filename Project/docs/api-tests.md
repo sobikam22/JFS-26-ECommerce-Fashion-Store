@@ -49,7 +49,7 @@ Order body: `{"customerEmail":"asha@example.com","shippingAddress":"12 Gandhi Ro
 |---|---|---|
 | 23 | `DELETE /api/v1/products/1` | **204**, no body. Send it again: still 204 |
 | 24 | `GET /api/v1/products/1` | **404** (hidden from customers) |
-| 25 | `GET /api/v1/products` and `/search?name=cotton` | empty lists |
+| 25 | `GET /api/v1/products` and `GET /api/v1/products?name=cotton` | `content` is an empty list and `totalElements` is 0 |
 | 26 | order for variant 1 | **400**, "Product is no longer available" |
 | 27 | `PATCH /api/v1/products/1` `{"active":true}` | 200, `active` true. `GET /api/v1/products/1` works again |
 
@@ -58,3 +58,46 @@ Order body: `{"customerEmail":"asha@example.com","shippingAddress":"12 Gandhi Ro
 Rows for payment decline (402), unknown shipping or payment method (400), stock too low (409) and the bestsellers report
 (`GET /api/v1/reports/bestsellers?limit=5`) from the previous step still apply.
 After any failed order, the stock must be unchanged.
+
+## 6. Search, filters, paging and sorting (the list endpoint)
+
+`GET /api/v1/products` returns a **page**: `{ "content": [...], "page": 0, "pageSize": 20, "totalElements": 3, "totalPages": 1 }`.
+Every parameter is optional and they can be combined: `categoryId`, `name`, `size`, `colour`, `minPrice`, `maxPrice`, `page` (starts at 0),
+`pageSize` (default 20, maximum 100), `sort` (`name,asc` or `createdAt,desc`).
+
+| # | Request | Expect |
+|---|---|---|
+| 28 | `GET /api/v1/products` | 200, first page of up to 20 products, with `totalElements` and `totalPages` |
+| 29 | `GET /api/v1/products?size=M&colour=Blue` | only products that have an M / Blue variant |
+| 30 | `GET /api/v1/products?minPrice=1000&maxPrice=1500&sort=name,desc` | products with a variant in that price range, Z to A |
+| 31 | `GET /api/v1/products?categoryId=2&name=shirt&pageSize=5&page=1` | the second page of 5 |
+| 32 | `GET /api/v1/products?pageSize=101` | **400**, "pageSize must be between 1 and 100" |
+| 33 | `GET /api/v1/products?minPrice=900&maxPrice=100` | 400 |
+| 34 | `GET /api/v1/products?sort=price,asc` | 400, lists the allowed sort fields |
+
+## 7. One error format (ProblemDetail)
+
+Every error is `application/problem+json` with `type`, `title`, `status`, `detail`, `instance` and a `timestamp`. For example:
+
+```
+{ "type": "about:blank", "title": "Resource not found", "status": 404,
+  "detail": "Product not found with ID: 99", "instance": "/api/v1/products/99", "timestamp": "..." }
+```
+
+| # | Request | Expect |
+|---|---|---|
+| 35 | `POST /api/v1/products` with `{"name":"","categoryId":2,"variants":[]}` | 400, title "Validation failed", and an `errors` object with one message per field |
+| 36 | `POST /api/v1/products` with the body `{ not json` | 400 "Malformed request" (this used to be a 500) |
+| 37 | `GET /api/v1/products/abc` | 400 "Invalid parameter" |
+| 38 | `GET /api/v1/nothing-here` | 404 |
+| 39 | `DELETE /api/v1/orders` | 405 |
+
+## 8. Swagger / OpenAPI
+
+With the application running, open **http://localhost:8080/swagger-ui.html** (it redirects to the Swagger page). Every endpoint is listed.
+Expand one, click **Try it out**, fill in the body, and click **Execute**. The raw specification is at **http://localhost:8080/v3/api-docs**.
+
+## 9. Profiles (optional)
+
+`.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=prod"` starts with `application-prod.yaml` on top of `application.yaml`:
+SQL logging off, log level WARN, and `ddl-auto: validate` (Hibernate only checks the tables, it never changes them).

@@ -4,7 +4,8 @@ All endpoints are under `/api/v1`. Resources are nouns in the plural, and the HT
 
 | Method and path | What it does | Success | Errors | Safe? | Idempotent? |
 |---|---|---|---|---|---|
-| `GET /products`, `/products/{id}`, `/products/search` | Read active products | 200 | 404 | yes | yes |
+| `GET /products` | Search active products: filters (category, name, size, colour, price range), paging and sorting. Returns a page | 200 | 400 | yes | yes |
+| `GET /products/{id}` | Read one active product | 200 | 404 | yes | yes |
 | `POST /products` | Create a product with variants | 201 | 400, 404, 409 | no | no |
 | `PUT /products/{id}` | Replace name, description, category | 200 | 400, 404 | no | **yes** |
 | `PATCH /products/{id}` | Change only the fields sent (also hide or restore) | 200 | 400, 404 | no | yes |
@@ -34,6 +35,12 @@ All endpoints are under `/api/v1`. Resources are nouns in the plural, and the HT
   invalid status change).
 - **Nested paths.** `/products/{pid}/variants/{vid}` only finds a variant that belongs to that product,
   so one product cannot edit another product's variants.
+
+- **Pagination.** A list can be huge, so it is returned one page at a time (`page`, `pageSize`, default 20, maximum 100).
+  The answer says how many items and pages exist in total. Only whitelisted fields can be used for `sort`.
+- **One error format.** Every error is a `ProblemDetail` (RFC 9457, `application/problem+json`). A client has one shape to handle.
+  Wrong method, malformed JSON and unknown URLs are 405, 400 and 404, never 500.
+- **API documentation.** Swagger UI at `/swagger-ui.html` and the OpenAPI document at `/v3/api-docs` are generated from the controllers and DTOs.
 
 ## Known gaps (for the Spring Security step)
 - There are no roles yet, so anyone can call the admin endpoints.
