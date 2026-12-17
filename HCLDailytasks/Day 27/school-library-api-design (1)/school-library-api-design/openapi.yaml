@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: School Library API
+  version: 1.0.0
+  description: Paper design of a REST API for a school library.
+servers:
+  - url: https://library.example.school/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Books
+  - name: Copies
+  - name: Members
+  - name: Loans
+  - name: Reservations
+  - name: Fines
+paths:
+  /books:
+    get:
+      tags: [Books]
+      summary: Search/list titles
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: author, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: available, in: query, schema: {type: boolean}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/BookPage'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Books]
+      summary: Add a title (librarian)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/BookInput'}}}
+      responses:
+        '201':
+          description: Created
+          headers: {Location: {schema: {type: string}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Book'}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /books/{bookId}:
+    parameters:
+      - {$ref: '#/components/parameters/BookId'}
+    get:
+      tags: [Books]
+      summary: Get one title
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Book'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+    patch:
+      tags: [Books]
+      summary: Edit some fields
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/BookInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Book'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [Books]
+      summary: Remove title
+      responses:
+        '204': {description: No Content}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /books/{bookId}/copies:
+    parameters:
+      - {$ref: '#/components/parameters/BookId'}
+    get:
+      tags: [Copies]
+      summary: List physical copies
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Copy'}}}}}
+        '404': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Copies]
+      summary: Register a new copy
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/CopyInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Copy'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /copies/{copyId}:
+    patch:
+      tags: [Copies]
+      summary: Update condition/status (lost, damaged)
+      parameters:
+        - {name: copyId, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/CopyInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Copy'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /members:
+    get:
+      tags: [Members]
+      summary: List members (staff only)
+      parameters:
+        - {name: grade, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string, enum: [active, inactive]}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Member'}}}}}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Members]
+      summary: Register member
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/MemberInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /members/{memberId}:
+    parameters:
+      - {$ref: '#/components/parameters/MemberId'}
+    get:
+      tags: [Members]
+      summary: Get profile (self or staff)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    patch:
+      tags: [Members]
+      summary: Update profile or deactivate
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/MemberInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /members/{memberId}/reservations:
+    parameters:
+      - {$ref: '#/components/parameters/MemberId'}
+    get:
+      tags: [Reservations]
+      summary: A member's holds
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Reservation'}}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /members/{memberId}/fines:
+    parameters:
+      - {$ref: '#/components/parameters/MemberId'}
+    get:
+      tags: [Fines]
+      summary: A member's fines
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [unpaid, paid]}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Fine'}}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /loans:
+    get:
+      tags: [Loans]
+      summary: List loans
+      parameters:
+        - {name: memberId, in: query, schema: {type: integer}}
+        - {name: status, in: query, schema: {type: string, enum: [active, overdue, returned]}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Loan'}}}}}
+        '400': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Loans]
+      summary: Check out a copy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [copyId, memberId]
+              properties:
+                copyId: {type: integer, example: 88}
+                memberId: {type: integer, example: 9}
+      responses:
+        '201':
+          description: Created
+          headers: {Location: {schema: {type: string}}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Loan'}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /loans/{loanId}:
+    parameters:
+      - {$ref: '#/components/parameters/LoanId'}
+    get:
+      tags: [Loans]
+      summary: Get one loan
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Loan'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+    patch:
+      tags: [Loans]
+      summary: Return a copy
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: {type: string, enum: [returned]}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Loan'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /loans/{loanId}/renewals:
+    parameters:
+      - {$ref: '#/components/parameters/LoanId'}
+    post:
+      tags: [Loans]
+      summary: Renew a loan
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Loan'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /reservations:
+    post:
+      tags: [Reservations]
+      summary: Place hold
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, memberId]
+              properties:
+                bookId: {type: integer}
+                memberId: {type: integer}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Reservation'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /reservations/{id}:
+    delete:
+      tags: [Reservations]
+      summary: Cancel hold
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '204': {description: No Content}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /fines/{fineId}/payments:
+    post:
+      tags: [Fines]
+      summary: Record payment
+      parameters:
+        - {name: fineId, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: {type: number, example: 5.0}
+      responses:
+        '201': {description: Created}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  parameters:
+    BookId: {name: bookId, in: path, required: true, schema: {type: integer}}
+    MemberId: {name: memberId, in: path, required: true, schema: {type: integer}}
+    LoanId: {name: loanId, in: path, required: true, schema: {type: integer}}
+    Page: {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+    PerPage: {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+  responses:
+    Error:
+      description: Error
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: {type: string, example: COPY_ALREADY_ON_LOAN}
+            message: {type: string}
+            details: {type: array, items: {type: object}}
+    BookInput:
+      type: object
+      properties:
+        isbn: {type: string}
+        title: {type: string}
+        author: {type: string}
+        category: {type: string}
+    Book:
+      allOf:
+        - $ref: '#/components/schemas/BookInput'
+        - type: object
+          properties:
+            id: {type: integer}
+            availableCopies: {type: integer}
+    BookPage:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/Book'}}
+        page: {type: integer}
+        per_page: {type: integer}
+        total: {type: integer}
+    CopyInput:
+      type: object
+      properties:
+        status: {type: string, enum: [available, on_loan, lost, damaged]}
+        condition: {type: string}
+    Copy:
+      allOf:
+        - $ref: '#/components/schemas/CopyInput'
+        - type: object
+          properties:
+            id: {type: integer}
+            bookId: {type: integer}
+    MemberInput:
+      type: object
+      properties:
+        name: {type: string}
+        grade: {type: string}
+        email: {type: string}
+        phone: {type: string}
+        status: {type: string, enum: [active, inactive]}
+    Member:
+      allOf:
+        - $ref: '#/components/schemas/MemberInput'
+        - type: object
+          properties:
+            id: {type: integer}
+    Loan:
+      type: object
+      properties:
+        id: {type: integer}
+        copyId: {type: integer}
+        memberId: {type: integer}
+        borrowedAt: {type: string, format: date-time}
+        dueAt: {type: string, format: date-time}
+        status: {type: string, enum: [active, overdue, returned]}
+        renewals: {type: integer}
+    Reservation:
+      type: object
+      properties:
+        id: {type: integer}
+        bookId: {type: integer}
+        memberId: {type: integer}
+        createdAt: {type: string, format: date-time}
+    Fine:
+      type: object
+      properties:
+        id: {type: integer}
+        loanId: {type: integer}
+        amount: {type: number}
+        status: {type: string, enum: [unpaid, paid]}

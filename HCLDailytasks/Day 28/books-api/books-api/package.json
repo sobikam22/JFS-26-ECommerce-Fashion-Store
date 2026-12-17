@@ -1,0 +1,15 @@
+{
+  "name": "books-api",
+  "version": "1.0.0",
+  "description": "Books REST API with in-memory storage and a Postman test collection",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node scripts/run-postman.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "dependencies": { "express": "^4.21.2" },
+  "devDependencies": { "newman": "^6.2.1" }
+}
