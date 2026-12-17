@@ -1,0 +1,5 @@
+
+notification:
+  sender: Production Team
+  max-retries: 5
+  enabled: true
