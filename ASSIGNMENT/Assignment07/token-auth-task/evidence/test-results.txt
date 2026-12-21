@@ -1,0 +1,25 @@
+
+> token-auth-task@1.0.0 test
+> node --test --test-reporter=spec
+
+✔ public endpoint needs no token -> 200 (205.437836ms)
+✔ wrong password -> 401 (107.300255ms)
+✔ no token -> 401 (5.165309ms)
+✔ student reads profile -> 200 (3.985567ms)
+✔ student reads courses -> 200 (2.795631ms)
+✔ student on admin route -> 403 (2.385022ms)
+✔ admin on admin route -> 200 (3.522397ms)
+✔ admin on student-only route -> 403 (2.930876ms)
+✔ tampered role (bad signature) -> 401 (2.46246ms)
+✔ expired token -> 401 (2.526829ms)
+✔ unsigned alg=none token -> 401 (4.238049ms)
+✔ refresh rotates; reuse revokes the session (78.956729ms)
+✔ logout revokes refresh token (79.794387ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 873.128839

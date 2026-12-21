@@ -1,0 +1,35 @@
+### Public, no token
+GET /public/health
+{"status":"UP"}
+HTTP 200
+
+### Protected, no token
+GET /api/profile
+{"error":"Missing bearer token"}
+HTTP 401
+
+### STUDENT profile
+GET /api/profile
+{"userId":"2","role":"STUDENT"}
+HTTP 200
+
+### STUDENT courses
+GET /api/student/courses
+{"courses":["Web Security","Databases"]}
+HTTP 200
+
+### STUDENT on admin route
+GET /api/admin/users
+{"error":"Forbidden"}
+HTTP 403
+
+### ADMIN users
+GET /api/admin/users
+[{"id":1,"username":"admin1","role":"ADMIN"},{"id":2,"username":"student1","role":"STUDENT"}]
+HTTP 200
+
+### Invalid token
+GET /api/profile
+{"error":"Invalid token"}
+HTTP 401
+
