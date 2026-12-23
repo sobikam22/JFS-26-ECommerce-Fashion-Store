@@ -1,0 +1,91 @@
+### Day 30 - validation and error handling (IntelliJ HTTP Client)
+@base = http://localhost:8080/api/v1
+
+### ===== VALID requests (should succeed) =====
+POST {{base}}/authors
+Content-Type: application/json
+
+{ "name": "Kathy Sierra", "email": "kathy@example.com" }
+
+###
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "Head First Java", "isbn": "978-0-306-40615-7", "price": 650.00, "pages": 720 }
+
+### ===== 400 VALIDATION FAILED: a list of field errors =====
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "", "isbn": "123", "price": -5, "pages": 0 }
+
+### 400 invalid ISBN only (custom @ValidIsbn: check digit is wrong)
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "Bad ISBN", "isbn": "978-0-306-40615-8", "price": 100, "pages": 10 }
+
+### 400 author: blank name and bad email
+POST {{base}}/authors
+Content-Type: application/json
+
+{ "name": " ", "email": "not-an-email" }
+
+### 400 missing fields
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ }
+
+### 400 PATCH with an invalid value (only the fields sent are validated)
+PATCH {{base}}/books/1
+Content-Type: application/json
+
+{ "price": -1 }
+
+### 400 PATCH with nothing to update
+PATCH {{base}}/books/1
+Content-Type: application/json
+
+{ }
+
+### ===== 400 MALFORMED / WRONG TYPE (never a 500) =====
+### broken JSON
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "x",
+
+### price is text instead of a number
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "x", "isbn": "9780134685991", "price": "cheap", "pages": 10 }
+
+### id is text instead of a number
+GET {{base}}/books/abc
+
+### ===== 404 / 409 / 405 / 415 / 406 =====
+GET {{base}}/books/999
+
+###
+GET {{base}}/nothing-here
+
+### duplicate ISBN (409)
+POST {{base}}/authors/1/books
+Content-Type: application/json
+
+{ "title": "Copy", "isbn": "9780134685991", "price": 100, "pages": 10 }
+
+### method not allowed (405)
+DELETE {{base}}/authors
+
+### wrong Content-Type (415)
+POST {{base}}/authors
+Content-Type: text/plain
+
+hello
+
+### Accept something we cannot produce (406, empty body)
+GET {{base}}/books/1
+Accept: text/csv
