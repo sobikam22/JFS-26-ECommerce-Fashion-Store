@@ -1,0 +1,33 @@
+### Day 32 - Spring Data JPA + MySQL + Flyway (IntelliJ HTTP Client)
+@base = http://localhost:8080/api/v1
+
+### ===== data comes from the Flyway seed (V3) =====
+GET {{base}}/books
+
+### ===== derived queries =====
+### title contains "java" (findByTitleContainingIgnoreCase)
+GET {{base}}/books/search?title=java
+
+### author name contains "bloch" (findByAuthorNameContainingIgnoreCase: follows book -> author)
+GET {{base}}/books/search?author=bloch
+
+### price between (findByPriceBetween)
+GET {{base}}/books/price-range?min=900&max=1100
+
+### min greater than max -> 400
+GET {{base}}/books/price-range?min=2000&max=100
+
+### ===== @Query (JPQL) =====
+GET {{base}}/books/affordable?authorId=1&maxPrice=1000
+
+### ===== @Query (native SQL: LEFT JOIN + GROUP BY) =====
+GET {{base}}/books/stats/by-author
+
+### ===== DATA PERSISTS: create, stop the app, start it again, GET again =====
+POST {{base}}/authors/2/books
+Content-Type: application/json
+
+{ "title": "The Clean Coder", "isbn": "978-0-306-40615-7", "price": 700.00, "pages": 256 }
+
+###
+GET {{base}}/books
