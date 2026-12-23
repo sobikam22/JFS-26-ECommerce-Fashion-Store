@@ -1,0 +1,78 @@
+### Day 29 - IntelliJ HTTP Client (click the green arrow next to a request)
+@base = http://localhost:8080/api/v1
+
+### ===== NESTED RESOURCE: /authors/{id}/books =====
+GET {{base}}/authors
+
+###
+GET {{base}}/authors/1/books
+
+###
+POST {{base}}/authors/2/books
+Content-Type: application/json
+
+{ "title": "The Pragmatic Programmer", "isbn": "9780306406157", "price": 850.00, "pages": 352 }
+
+### unknown author -> 404
+GET {{base}}/authors/999/books
+
+### ===== CONTENT NEGOTIATION =====
+### JSON
+GET {{base}}/books/1
+Accept: application/json
+
+### XML (same URL, different Accept header)
+GET {{base}}/books/1
+Accept: application/xml
+
+###
+GET {{base}}/books
+Accept: application/xml
+
+### no Accept header -> default JSON
+GET {{base}}/books/1
+
+### unsupported format -> 406
+GET {{base}}/books/1
+Accept: text/csv
+
+### send an XML request body
+POST {{base}}/authors
+Content-Type: application/xml
+Accept: application/json
+
+<AuthorRequest><name>XML Author</name><email>xml@example.com</email></AuthorRequest>
+
+### wrong Content-Type -> 415
+POST {{base}}/authors
+Content-Type: text/plain
+
+hello
+
+### ===== PATCH (partial) vs PUT (full) =====
+### 1. read the book first
+GET {{base}}/books/2
+
+### 2. PATCH: only the price. Title, isbn, pages must stay the same.
+PATCH {{base}}/books/2
+Content-Type: application/json
+
+{ "price": 999.50 }
+
+### 3. PATCH: only the title
+PATCH {{base}}/books/2
+Content-Type: application/json
+
+{ "title": "Java Concurrency in Practice (2nd printing)" }
+
+### 4. PUT: every field is replaced
+PUT {{base}}/books/2
+Content-Type: application/json
+
+{ "title": "Java Concurrency in Practice", "isbn": "9780321349606", "price": 1099.00, "pages": 384 }
+
+### ===== DELETE =====
+DELETE {{base}}/books/3
+
+###
+GET {{base}}/books/3
