@@ -1,0 +1,9 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+JaCoCo Coverage Report,com.example.grades,DuplicateStudentException,0,5,0,0,0,2,0,1,0,1
+JaCoCo Coverage Report,com.example.grades,GradeCalculator,0,26,0,8,0,6,0,6,0,2
+JaCoCo Coverage Report,com.example.grades,App,24,0,0,0,5,0,1,0,1,0
+JaCoCo Coverage Report,com.example.grades,StudentService,0,71,0,10,0,16,0,10,0,5
+JaCoCo Coverage Report,com.example.grades,Student,0,12,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,com.example.grades,InMemoryStudentRepository,0,26,0,2,0,4,0,4,0,3
+JaCoCo Coverage Report,com.example.grades,Grade,0,21,0,0,0,4,0,1,0,1
+JaCoCo Coverage Report,com.example.grades,StudentApi,0,335,0,24,0,72,0,25,0,13

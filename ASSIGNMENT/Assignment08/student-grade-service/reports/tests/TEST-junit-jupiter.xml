@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="JUnit Jupiter" tests="38" skipped="0" failures="0" errors="0" time="2.41" timestamp="2026-12-28T03:43:51">
+<testcase name="bodySizeLimitBoundary(int, int)[1]" classname="com.example.grades.StudentApiIntegrationTest" time="0.013">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:bodySizeLimitBoundary(int, int)]/[test-template-invocation:#1]
+display-name: body of 4096 bytes -> 400
+]]></system-out>
+</testcase>
+<testcase name="bodySizeLimitBoundary(int, int)[2]" classname="com.example.grades.StudentApiIntegrationTest" time="0.011">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:bodySizeLimitBoundary(int, int)]/[test-template-invocation:#2]
+display-name: body of 4097 bytes -> 413
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[8]" classname="com.example.grades.StudentApiIntegrationTest" time="0.012">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#8]
+display-name: GET /students [] -> 405
+]]></system-out>
+</testcase>
+<testcase name="findDelegatesToRepository()" classname="com.example.grades.StudentServiceTest" time="0.008">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[method:findDelegatesToRepository()]
+display-name: findDelegatesToRepository()
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[9]" classname="com.example.grades.StudentApiIntegrationTest" time="0.01">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#9]
+display-name: DELETE /students/S1 [] -> 405
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[6]" classname="com.example.grades.StudentApiIntegrationTest" time="0.009">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#6]
+display-name: GET /students/missing [] -> 404
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[7]" classname="com.example.grades.StudentApiIntegrationTest" time="0.009">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#7]
+display-name: GET /studentsX [] -> 404
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsMissingNameWithoutSaving(String)[3]" classname="com.example.grades.StudentServiceTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsMissingNameWithoutSaving(java.lang.String)]/[test-template-invocation:#3]
+display-name: [3]    
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[4]" classname="com.example.grades.StudentApiIntegrationTest" time="0.008">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#4]
+display-name: POST /students [id=S1&name=%zz&mark=50] -> 400
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsMissingNameWithoutSaving(String)[2]" classname="com.example.grades.StudentServiceTest" time="0.003">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsMissingNameWithoutSaving(java.lang.String)]/[test-template-invocation:#2]
+display-name: [2] 
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[5]" classname="com.example.grades.StudentApiIntegrationTest" time="0.011">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#5]
+display-name: POST /students [] -> 400
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[2]" classname="com.example.grades.StudentApiIntegrationTest" time="0.01">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#2]
+display-name: POST /students [id=S1&name=A&mark=101] -> 400
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidIdWithoutSaving(String)[5]" classname="com.example.grades.StudentServiceTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidIdWithoutSaving(java.lang.String)]/[test-template-invocation:#5]
+display-name: [5] 123456789012345678901
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[3]" classname="com.example.grades.StudentApiIntegrationTest" time="0.01">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#3]
+display-name: POST /students [id=S1&mark=50] -> 400
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidIdWithoutSaving(String)[4]" classname="com.example.grades.StudentServiceTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidIdWithoutSaving(java.lang.String)]/[test-template-invocation:#4]
+display-name: [4] ../x
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidMarkWithoutSaving(int)[2]" classname="com.example.grades.StudentServiceTest" time="0.002">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidMarkWithoutSaving(int)]/[test-template-invocation:#2]
+display-name: [2] 101
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidIdWithoutSaving(String)[3]" classname="com.example.grades.StudentServiceTest" time="0.004">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidIdWithoutSaving(java.lang.String)]/[test-template-invocation:#3]
+display-name: [3] a b
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidMarkWithoutSaving(int)[1]" classname="com.example.grades.StudentServiceTest" time="0.002">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidMarkWithoutSaving(int)]/[test-template-invocation:#1]
+display-name: [1] -1
+]]></system-out>
+</testcase>
+<testcase name="errorResponses(String, String, String, int)[1]" classname="com.example.grades.StudentApiIntegrationTest" time="0.017">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[test-template:errorResponses(java.lang.String, java.lang.String, java.lang.String, int)]/[test-template-invocation:#1]
+display-name: POST /students [id=S1&name=A&mark=abc] -> 400
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidIdWithoutSaving(String)[2]" classname="com.example.grades.StudentServiceTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidIdWithoutSaving(java.lang.String)]/[test-template-invocation:#2]
+display-name: [2] 
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsInvalidIdWithoutSaving(String)[1]" classname="com.example.grades.StudentServiceTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsInvalidIdWithoutSaving(java.lang.String)]/[test-template-invocation:#1]
+display-name: [1] null
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsDuplicateId()" classname="com.example.grades.StudentServiceTest" time="0.034">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[method:registerRejectsDuplicateId()]
+display-name: registerRejectsDuplicateId()
+]]></system-out>
+</testcase>
+<testcase name="registerRejectsMissingNameWithoutSaving(String)[1]" classname="com.example.grades.StudentServiceTest" time="1.117">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[test-template:registerRejectsMissingNameWithoutSaving(java.lang.String)]/[test-template-invocation:#1]
+display-name: [1] null
+]]></system-out>
+</testcase>
+<testcase name="rejectsOutOfRangeMarks(int)[4]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:rejectsOutOfRangeMarks(int)]/[test-template-invocation:#4]
+display-name: mark 2147483647 is rejected
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[3]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#3]
+display-name: mark 50 -> PASS
+]]></system-out>
+</testcase>
+<testcase name="highestControlCharacterIsEscaped()" classname="com.example.grades.StudentApiIntegrationTest" time="0.308">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[method:highestControlCharacterIsEscaped()]
+display-name: highestControlCharacterIsEscaped()
+]]></system-out>
+</testcase>
+<testcase name="rejectsOutOfRangeMarks(int)[3]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:rejectsOutOfRangeMarks(int)]/[test-template-invocation:#3]
+display-name: mark 101 is rejected
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[4]" classname="com.example.grades.GradeCalculatorTest" time="0.001">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#4]
+display-name: mark 74 -> PASS
+]]></system-out>
+</testcase>
+<testcase name="registerSavesStudentWithTrimmedName()" classname="com.example.grades.StudentServiceTest" time="0.002">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentServiceTest]/[method:registerSavesStudentWithTrimmedName()]
+display-name: registerSavesStudentWithTrimmedName()
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[5]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#5]
+display-name: mark 75 -> DISTINCTION
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[6]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#6]
+display-name: mark 100 -> DISTINCTION
+]]></system-out>
+</testcase>
+<testcase name="rejectsOutOfRangeMarks(int)[2]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:rejectsOutOfRangeMarks(int)]/[test-template-invocation:#2]
+display-name: mark -1 is rejected
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[1]" classname="com.example.grades.GradeCalculatorTest" time="0.001">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#1]
+display-name: mark 0 -> FAIL
+]]></system-out>
+</testcase>
+<testcase name="rejectsOutOfRangeMarks(int)[1]" classname="com.example.grades.GradeCalculatorTest" time="0.008">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:rejectsOutOfRangeMarks(int)]/[test-template-invocation:#1]
+display-name: mark -2147483648 is rejected
+]]></system-out>
+</testcase>
+<testcase name="gradesBoundaryMarks(int, Grade)[2]" classname="com.example.grades.GradeCalculatorTest" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.GradeCalculatorTest]/[test-template:gradesBoundaryMarks(int, com.example.grades.Grade)]/[test-template-invocation:#2]
+display-name: mark 49 -> FAIL
+]]></system-out>
+</testcase>
+<testcase name="createdStudentCanBeRead()" classname="com.example.grades.StudentApiIntegrationTest" time="0.057">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[method:createdStudentCanBeRead()]
+display-name: createdStudentCanBeRead()
+]]></system-out>
+</testcase>
+<testcase name="duplicateIdReturnsConflict()" classname="com.example.grades.StudentApiIntegrationTest" time="0.057">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[method:duplicateIdReturnsConflict()]
+display-name: duplicateIdReturnsConflict()
+]]></system-out>
+</testcase>
+<testcase name="namesAreEscapedInJson()" classname="com.example.grades.StudentApiIntegrationTest" time="0.009">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:com.example.grades.StudentApiIntegrationTest]/[method:namesAreEscapedInJson()]
+display-name: namesAreEscapedInJson()
+]]></system-out>
+</testcase>
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]
+display-name: JUnit Jupiter
+]]></system-out>
+</testsuite>

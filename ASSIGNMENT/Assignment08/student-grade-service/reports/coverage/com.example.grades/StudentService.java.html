@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StudentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">com.example.grades</a> &gt; <span class="el_source">StudentService.java</span></div><h1>StudentService.java</h1><pre class="source lang-java linenums">package com.example.grades;
+
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+public class StudentService {
+<span class="fc" id="L7">    private static final Pattern VALID_ID = Pattern.compile(&quot;[A-Za-z0-9-]{1,20}&quot;);</span>
+
+    private final StudentRepository repository;
+    private final GradeCalculator calculator;
+
+<span class="fc" id="L12">    public StudentService(StudentRepository repository, GradeCalculator calculator) {</span>
+<span class="fc" id="L13">        this.repository = repository;</span>
+<span class="fc" id="L14">        this.calculator = calculator;</span>
+<span class="fc" id="L15">    }</span>
+
+    public Student register(String id, String name, int mark) {
+<span class="fc bfc" id="L18" title="All 4 branches covered.">        if (id == null || !VALID_ID.matcher(id).matches()) {</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;Id must be 1-20 letters, digits or hyphens&quot;);</span>
+        }
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (name == null || name.isBlank()) {</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(&quot;Name is required&quot;);</span>
+        }
+<span class="fc" id="L24">        calculator.calculate(mark); // rejects out-of-range marks before saving</span>
+<span class="fc" id="L25">        Student student = new Student(id, name.strip(), mark);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (!repository.saveIfAbsent(student)) {</span>
+<span class="fc" id="L27">            throw new DuplicateStudentException(id);</span>
+        }
+<span class="fc" id="L29">        return student;</span>
+    }
+
+    public Optional&lt;Student&gt; find(String id) {
+<span class="fc" id="L33">        return repository.findById(id);</span>
+    }
+
+    public Grade gradeOf(Student student) {
+<span class="fc" id="L37">        return calculator.calculate(student.mark());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
