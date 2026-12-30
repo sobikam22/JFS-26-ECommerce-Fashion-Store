@@ -1,0 +1,8 @@
+# Illustrative extract based on the code; not captured from a live run.
+2026-12-30T10:15:02.114+05:30  INFO [requestId=none] 4120 --- [logging-demo] [main] com.example.demo.DemoApplication : Application started and ready to accept requests
+2026-12-30T10:15:20.301+05:30  INFO [requestId=demo-req-0001] 4120 --- [logging-demo] [http-nio-8080-exec-1] com.example.demo.StudentController : Student registration succeeded
+2026-12-30T10:15:20.309+05:30  INFO [requestId=demo-req-0001] 4120 --- [logging-demo] [http-nio-8080-exec-1] com.example.demo.RequestIdFilter : Request completed method=POST path=/api/students status=201 durationMs=42
+2026-12-30T10:15:31.517+05:30  WARN [requestId=demo-req-0002] 4120 --- [logging-demo] [http-nio-8080-exec-2] com.example.demo.ApiExceptionHandler : Validation failed fields=[email, password]
+2026-12-30T10:15:31.520+05:30  INFO [requestId=demo-req-0002] 4120 --- [logging-demo] [http-nio-8080-exec-2] com.example.demo.RequestIdFilter : Request completed method=POST path=/api/students status=400 durationMs=8
+2026-12-30T10:15:44.902+05:30 ERROR [requestId=demo-req-0003] 4120 --- [logging-demo] [http-nio-8080-exec-3] com.example.demo.ApiExceptionHandler : Service failure type=IllegalStateException at=com.example.demo.StudentController.register(StudentController.java:28)
+2026-12-30T10:15:44.906+05:30  INFO [requestId=demo-req-0003] 4120 --- [logging-demo] [http-nio-8080-exec-3] com.example.demo.RequestIdFilter : Request completed method=POST path=/api/students status=500 durationMs=11
