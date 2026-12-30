@@ -1,0 +1,32 @@
+// EXAMPLE of the kind of output AI tools commonly produce (written by hand for study; this file is NOT compiled).
+// Count the problems: there are at least 8.
+package com.hcl.books.controller;
+
+@RestController
+@RequestMapping("/publishers")                                   // 1. not versioned: no /api/v1
+public class PublisherController {
+
+    @Autowired                                                    // 2. field injection
+    private PublisherRepository repo;                             // 3. controller talks to the repository: no service layer
+
+    @PostMapping("/createPublisher")                              // 4. verb in the URL
+    public Publisher create(@RequestBody Publisher p) {           // 5. entity as request AND response, no @Valid
+        return repo.save(p);                                      // 6. returns 200, not 201; no @Transactional anywhere
+    }
+
+    @GetMapping("/getAll")                                        // 4. verb in the URL
+    public List<Publisher> getAll() {
+        return repo.findAll();                                    // 7. no pagination
+    }
+
+    @GetMapping("/{id}")
+    public Publisher get(@PathVariable Long id) {
+        return repo.findById(id).get();                           // 8. Optional.get(): a missing id gives a 500, not a 404
+    }
+
+    @DeleteMapping("/delete/{id}")                                // 4. verb in the URL
+    public String delete(@PathVariable Long id) {
+        repo.deleteById(id);
+        return "deleted";                                         // 9. text body and 200 instead of 204
+    }
+}

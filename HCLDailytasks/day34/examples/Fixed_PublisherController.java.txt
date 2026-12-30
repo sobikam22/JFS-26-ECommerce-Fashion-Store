@@ -1,0 +1,44 @@
+// The corrected version (study example; NOT compiled). Each fix is numbered like the draft.
+package com.hcl.books.controller;
+
+@Tag(name = "Publishers", description = "Book publishers")
+@RestController
+@RequestMapping("/api/v1/publishers")                             // 1. versioned
+public class PublisherController {
+
+    private final PublisherService publisherService;              // 2, 3. constructor injection, service layer
+
+    public PublisherController(PublisherService publisherService) {
+        this.publisherService = publisherService;
+    }
+
+    @PostMapping                                                  // 4. the verb is POST, the URL is a noun
+    public ResponseEntity<PublisherResponse> create(@Valid @RequestBody PublisherRequest request) {   // 5. DTO + @Valid
+        PublisherResponse created = publisherService.create(request);
+        URI location = URI.create("/api/v1/publishers/" + created.id());
+        return ResponseEntity.created(location).body(created);    // 6. 201 + Location (the service method is @Transactional)
+    }
+
+    @GetMapping
+    public PageResponse<PublisherResponse> list(Pageable pageable) {   // 7. paginated and sorted
+        return publisherService.list(pageable);
+    }
+
+    @GetMapping("/{id}")
+    public PublisherResponse get(@PathVariable Long id) {
+        return publisherService.get(id);                          // 8. the service uses orElseThrow -> 404 ProblemDetail
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)                        // 9. 204, no body
+    public void delete(@PathVariable Long id) {
+        publisherService.delete(id);
+    }
+}
+
+// PublisherRequest.java (the DTO that carries the validation rules)
+public record PublisherRequest(
+        @NotBlank @Size(max = 100) String name,
+        @NotBlank @Size(max = 60) String country,
+        @Size(max = 200) @Pattern(regexp = "^https?://.+", message = "Website must start with http:// or https://") String website,
+        @Min(1400) @Max(2100) Integer foundedYear) { }
