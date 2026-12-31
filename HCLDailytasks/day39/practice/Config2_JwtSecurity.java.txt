@@ -1,0 +1,69 @@
+// PRACTICE SAMPLE 2 (written for training; NOT compiled). Find every flaw before you open answer-key.md.
+package com.example.shop.security;
+
+@Configuration
+@EnableWebSecurity
+public class JwtSecurityConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtSecurityConfig.class);
+    static final String SECRET = "secret";
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                .requestMatchers("/api/orders/**").authenticated()
+                .anyRequest().permitAll())
+            .addFilterBefore(new JwtAuthFilter(), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedMethods(List.of("*"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
+    public static String generateToken(String username, String role) {
+        return Jwts.builder()
+                .setSubject(username)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes()), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    static class JwtAuthFilter extends OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            String header = request.getHeader("Authorization");
+            if (header != null) {
+                String token = header.replace("Bearer ", "");
+                log.info("Authorization header: {}", header);
+                try {
+                    Claims claims = Jwts.parser().setSigningKey(SECRET.getBytes()).parseClaimsJws(token).getBody();
+                    String role = request.getHeader("X-Role") != null
+                            ? request.getHeader("X-Role")
+                            : claims.get("role", String.class);
+                    Authentication auth = new UsernamePasswordAuthenticationToken(
+                            claims.getSubject(), null, List.of(new SimpleGrantedAuthority(role)));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                } catch (Exception e) {
+                    log.error("Invalid token: " + token, e);
+                }
+            }
+            chain.doFilter(request, response);
+        }
+    }
+}
